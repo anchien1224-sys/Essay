@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>非選擇題線上刷題系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #FAF8F5;
+            color: #2D312E;
+        }
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3F1EC;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D1CEC7;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B5B1A8;
+        }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        }
+        /* 載入動畫 */
+        @keyframes pulse-dot {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .dot-1 { animation: pulse-dot 1.4s infinite ease-in-out both; animation-delay: -0.32s; }
+        .dot-2 { animation: pulse-dot 1.4s infinite ease-in-out both; animation-delay: -0.16s; }
+        .dot-3 { animation: pulse-dot 1.4s infinite ease-in-out both; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#EAE6DF] sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- 左側 Logo 與標題 -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+                <div class="w-10 h-10 rounded-xl bg-[#EBF3EE] border border-[#D4E6DB] flex items-center justify-center text-[#3D6B52] shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-[#2D312E] leading-tight">非選擇題線上刷題系統</h1>
+                    <p class="text-xs text-[#7A7D78] hidden sm:block">支援文字、圖片擬答與 AI 即時批改</p>
+                </div>
+            </div>
+
+            <!-- 右側狀態與按鈕 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openApiKeyModal()" class="p-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#545853] transition-colors shadow-2xs active:scale-[0.98]" title="設定 Gemini API Key">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </button>
+                <button onclick="openManageModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#545853] text-xs sm:text-sm font-medium transition-colors shadow-2xs active:scale-[0.98]" title="點擊開啟題庫管理">
+                    <span class="w-2 h-2 rounded-full bg-[#4B8364]"></span>
+                    <span>目前題庫總題數：<strong id="total-questions-count" class="text-[#2D312E]">0</strong> 題</span>
+                </button>
+                <button onclick="openAddModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#546E7A] hover:bg-[#455A64] text-white text-sm font-medium transition-colors shadow-sm active:scale-[0.98]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>新增題目</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- 首頁：科目總覽 -->
+        <section id="view-home" class="space-y-6">
+            <!-- 學習進度總覽橫幅 -->
+            <div id="home-summary-banner" class="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+
+            <!-- 三大科目卡片（桌機版三欄對稱並排） -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="subjects-grid">
+                <!-- 科目卡片將由 JS 動態渲染 -->
+            </div>
+        </section>
+
+        <!-- 刷題頁面：題目列表 -->
+        <section id="view-quiz" class="hidden space-y-6">
+            <!-- 頂部控制列 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-[#EAE6DF] shadow-sm">
+                <div class="flex items-center gap-3">
+                    <button onclick="navigateTo('home')" class="p-2 rounded-xl hover:bg-[#F3F1EC] text-[#545853] transition-colors" title="返回科目總覽">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-subject-badge" class="text-xs px-2.5 py-0.5 rounded-full font-medium"></span>
+                            <h2 id="quiz-subject-title" class="text-lg sm:text-xl font-bold text-[#2D312E]"></h2>
+                        </div>
+                        <p id="quiz-subject-stats" class="text-xs text-[#7A7D78] mt-0.5"></p>
+                    </div>
+                </div>
+
+                <!-- 狀態篩選器 -->
+                <div class="flex items-center gap-1.5 bg-[#F5F3EE] p-1 rounded-xl self-start sm:self-auto overflow-x-auto max-w-full">
+                    <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap">全部</button>
+                    <button onclick="setFilter('unpracticed')" data-filter="unpracticed" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap">未練習</button>
+                    <button onclick="setFilter('mastered')" data-filter="mastered" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap">已熟練</button>
+                    <button onclick="setFilter('review')" data-filter="review" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap">需複習</button>
+                </div>
+            </div>
+
+            <!-- 公文專屬分類篩選（簽 / 函） -->
+            <div id="doc-type-filter-bar" class="hidden items-center gap-2 bg-white px-4 py-3 rounded-2xl border border-[#EAE6DF] shadow-2xs">
+                <span class="text-xs font-semibold text-[#545853] mr-1">公文分類：</span>
+                <button onclick="setDocTypeFilter('all')" data-doc-filter="all" class="doc-filter-btn px-3 py-1 rounded-lg text-xs font-medium transition-all">全部公文</button>
+                <button onclick="setDocTypeFilter('簽')" data-doc-filter="簽" class="doc-filter-btn px-3 py-1 rounded-lg text-xs font-medium transition-all">簽</button>
+                <button onclick="setDocTypeFilter('函')" data-doc-filter="函" class="doc-filter-btn px-3 py-1 rounded-lg text-xs font-medium transition-all">函</button>
+            </div>
+
+            <!-- 題目卡片列表 -->
+            <div id="questions-list" class="space-y-5">
+                <!-- 題目卡片將由 JS 動態渲染 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 新增題目 Modal -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl border border-[#EAE6DF] shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-[#EAE6DF] flex items-center justify-between bg-[#FAF8F5]">
+                <h3 class="text-lg font-bold text-[#2D312E]">新增非選擇題</h3>
+                <button onclick="closeAddModal()" class="p-1.5 rounded-lg hover:bg-[#EAE6DF] text-[#7A7D78] transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="add-question-form" onsubmit="handleAddQuestion(event)" class="p-6 space-y-4 overflow-y-auto">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-[#545853] mb-1.5">科目 *</label>
+                        <select id="input-subject" required onchange="toggleDocTypeField()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                            <option value="official_doc">公文</option>
+                            <option value="agriculture">農業概論</option>
+                            <option value="irrigation">農田灌溉排水概要</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-[#545853] mb-1.5">年份 *</label>
+                            <input type="text" id="input-year" value="115年" required placeholder="例：115年" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-[#545853] mb-1.5">配分 *</label>
+                            <input type="number" id="input-score" value="10" min="1" max="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                        </div>
+                    </div>
+                </div>
+                <div id="doc-type-field">
+                    <label class="block text-xs font-semibold text-[#545853] mb-1.5">公文類型 *</label>
+                    <select id="input-doc-type" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                        <option value="簽">簽</option>
+                        <option value="函">函</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#545853] mb-1.5">題號 / 標題 *</label>
+                    <input type="text" id="input-label" placeholder="例：第一題" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#545853] mb-1.5">題目內容 *</label>
+                    <textarea id="input-content" rows="3" required placeholder="請輸入完整的非選擇題題目..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-[#545853] mb-1.5">參考解析（選填，將作為 AI 評分的重要依據）</label>
+                    <textarea id="input-reference" rows="4" placeholder="請輸入參考答案或評分要點..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2.5">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-[#DCD8CF] text-sm font-medium text-[#545853] hover:bg-[#F5F3EE] transition-colors">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#4B8364] hover:bg-[#3D6B52] text-white text-sm font-medium transition-colors shadow-sm">儲存題目</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 自訂刪除確認 Modal (取代 confirm) -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl border border-[#EAE6DF] shadow-xl w-full max-w-sm p-6 space-y-4">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                </div>
+                <h3 id="delete-modal-title" class="text-base font-bold text-[#2D312E]">確定要刪除此題目？</h3>
+            </div>
+            <p id="delete-modal-desc" class="text-sm text-[#686B66]">刪除後將無法復原此題目與您的作答紀錄。</p>
+            <div class="flex justify-end gap-2.5 pt-2">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-[#DCD8CF] text-sm font-medium text-[#545853] hover:bg-[#F5F3EE] transition-colors">取消</button>
+                <button onclick="confirmDelete()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition-colors">確認刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 題庫管理與匯入匯出 Modal -->
+    <div id="manage-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div class="bg-[#FAF8F5] rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
+            <!-- 標題列 -->
+            <div class="px-6 py-4 border-b border-[#EAE6DF] bg-white flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-[#2D312E]">題庫管理與匯入匯出</h3>
+                    <p class="text-xs text-[#7A7D78] mt-0.5">管理所有科目題目，支援搜尋篩選、單題刪除與 JSON 備份</p>
+                </div>
+                <button onclick="closeManageModal()" class="p-1.5 rounded-lg hover:bg-[#F3F1EC] text-[#7A7D78] transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <!-- 操作列 -->
+            <div class="p-4 sm:px-6 bg-white border-b border-[#EAE6DF] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#4A5E73] hover:bg-[#3B4C5E] text-white text-xs sm:text-sm font-medium transition-colors shadow-2xs">
+                            <span>匯入 JSON</span>
+                            <input type="file" accept=".json" class="hidden" onchange="importQuestionsFile(event)">
+                        </label>
+                        <button onclick="exportQuestionsJSON()" class="px-3.5 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#2D312E] text-xs sm:text-sm font-medium transition-colors">
+                            匯出 JSON 備份
+                        </button>
+                        <button onclick="openClearAllModal()" class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-medium transition-colors">
+                            一鍵清空題庫
+                        </button>
+                    </div>
+                    <span id="manage-count-info" class="text-xs text-[#7A7D78]"></span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="manage-search" oninput="renderManageList()" placeholder="搜尋題目關鍵字、年份或解析..." class="flex-1 px-3.5 py-2 rounded-xl border border-[#DCD8CF] bg-[#FAF8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                    <select id="manage-subject-filter" onchange="renderManageList()" class="px-3.5 py-2 rounded-xl border border-[#DCD8CF] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                        <option value="all">全部科目</option>
+                        <option value="official_doc">公文</option>
+                        <option value="agriculture">農業概論</option>
+                        <option value="irrigation">農田灌溉排水概要</option>
+                    </select>
+                </div>
+            </div>
+            <!-- 題目列表 -->
+            <div id="manage-questions-list" class="p-4 sm:px-6 overflow-y-auto space-y-3 flex-1">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Gemini API Key 設定 Modal -->
+    <div id="apikey-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl border border-[#EAE6DF] shadow-xl w-full max-w-md p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-[#2D312E]">設定 Gemini API Key</h3>
+                <button onclick="closeApiKeyModal()" class="p-1.5 rounded-lg hover:bg-[#F3F1EC] text-[#7A7D78] transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <p class="text-xs text-[#686B66] leading-relaxed">
+                若預覽環境未自動提供雲端 AI 權限，您可在此填入自己的 Google Gemini API Key（僅儲存於您的瀏覽器本機，不會上傳至其他伺服器），即可啟用完整雲端批改與手寫圖片辨識。
+            </p>
+            <div>
+                <label class="block text-xs font-semibold text-[#545853] mb-1.5">API Key</label>
+                <input type="password" id="input-api-key" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+            </div>
+            <div class="flex justify-between items-center pt-2">
+                <button type="button" onclick="clearApiKey()" class="text-xs text-rose-600 hover:underline">清除已存金鑰</button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl border border-[#DCD8CF] text-sm font-medium text-[#545853] hover:bg-[#F5F3EE] transition-colors">取消</button>
+                    <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-[#4B8364] hover:bg-[#3D6B52] text-white text-sm font-medium transition-colors">儲存設定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示訊息 Toast -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        window.initCloudStorage = async function() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                if (!currentUser) return;
+
+                const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'questions');
+                const snapshot = await getDocs(colRef);
+
+                if (snapshot.empty) {
+                    // 初次使用：將預設題庫同步至雲端
+                    await window.saveAllQuestionsToCloud(window.getQuestionsRef());
+                } else {
+                    const cloudQuestions = [];
+                    snapshot.forEach(docSnap => {
+                        const data = docSnap.data();
+                        data.isGrading = false;
+                        cloudQuestions.push(data);
+                    });
+                    // 依建立或預設順序排列
+                    cloudQuestions.sort((a, b) => (a._order ?? 0) - (b._order ?? 0));
+                    window.setQuestionsFromCloud(cloudQuestions);
+                }
+            } catch (err) {
+                console.warn('雲端儲存初始化略過或失敗:', err);
+            }
+        };
+
+        window.saveQuestionToCloud = async function(q) {
+            if (!currentUser || !db || !q || !q.id) return;
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'questions', q.id);
+                const payload = { ...q, isGrading: false };
+                await setDoc(docRef, payload);
+            } catch (err) {
+                console.warn('儲存題目至雲端失敗:', err);
+            }
+        };
+
+        window.saveAllQuestionsToCloud = async function(list) {
+            if (!currentUser || !db || !Array.isArray(list)) return;
+            try {
+                for (let i = 0; i < list.length; i++) {
+                    const q = list[i];
+                    if (q._order === undefined) q._order = i;
+                    await window.saveQuestionToCloud(q);
+                }
+            } catch (err) {
+                console.warn('批次儲存至雲端失敗:', err);
+            }
+        };
+
+        window.deleteQuestionFromCloud = async function(id) {
+            if (!currentUser || !db || !id) return;
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'questions', id);
+                await deleteDoc(docRef);
+            } catch (err) {
+                console.warn('從雲端刪除題目失敗:', err);
+            }
+        };
+
+        window.clearAllCloudQuestions = async function() {
+            if (!currentUser || !db) return;
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'questions');
+                const snapshot = await getDocs(colRef);
+                const promises = [];
+                snapshot.forEach(docSnap => {
+                    promises.push(deleteDoc(docSnap.ref));
+                });
+                await Promise.all(promises);
+            } catch (err) {
+                console.warn('清空雲端題庫失敗:', err);
+            }
+        };
+    </script>
+
+    <script>
+        // ==========================================
+        // 1. 科目設定與預設題庫資料
+        // ==========================================
+        const SUBJECTS = [
+            {
+                id: 'official_doc',
+                name: '公文',
+                category: '共同科目',
+                weight: '配比重 15%',
+                typeTag: '簽 / 函',
+                badgeBg: 'bg-[#EEF2F6]',
+                badgeText: 'text-[#4A5E73]'
+            },
+            {
+                id: 'agriculture',
+                name: '農業概論',
+                category: '專業科目',
+                weight: '配比重 35%',
+                typeTag: '非選擇題',
+                badgeBg: 'bg-[#EBF3EE]',
+                badgeText: 'text-[#3D6B52]'
+            },
+            {
+                id: 'irrigation',
+                name: '農田灌溉排水概要',
+                category: '專業科目',
+                weight: '配比重 35%',
+                typeTag: '非選擇題',
+                badgeBg: 'bg-[#F7ECEC]',
+                badgeText: 'text-[#8C4A4A]'
+            }
+        ];
+
+        // 預設題庫資料（已匯入 5 題公文歷屆試題）
+        let questions = [
+            {
+                id: 'doc_115_1',
+                subject: 'official_doc',
+                docType: '函',
+                year: '115年',
+                label: '公文寫作（函）',
+                score: 30,
+                content: '情境敘述：\n農業部農田水利署○○管理處為辦理農業部農田水利署115年00月00日農水高字第1150000000號公告「115年第1期作○○圳事業區域第1階段輪流灌溉」一案，擬函請○○市政府農業局協助張貼公告及宣導。\n\n問題：\n請您代農業部農田水利署○○管理處承辦人林大同，依上揭情境試擬「函稿」一篇，函請○○市政府農業局協助張貼公告及宣導。\n（※注意事項：發文日期以中華民國115年00月00日書寫，發文字號以○○○字第1150000000號書寫；切勿揭露作答人自身之姓名。）',
+                reference: '農業部農田水利署○○管理處 函（稿）\n\n地址：○○○○○○\n聯絡方式：承辦人林大同 電話：○○-○○○○○○○\n\n受文者：○○市政府農業局\n發文日期：中華民國115年00月00日\n發文字號：○○○字第1150000000號\n速別：普通件\n密等及解密條件或保密期限：\n附件：如說明一\n\n主旨：檢送農業部農田水利署「115年第1期作○○圳事業區域第1階段輪流灌溉」公告1份，請惠予協助張貼公告並廣為宣導，請查照。\n\n說明：\n一、依據農業部農田水利署115年00月00日農水高字第1150000000號公告辦理（隨函檢附公告影本1份）。\n二、為因應115年第1期作灌溉用水調配，確保○○圳事業區域農田灌溉順利進行，爰實施第1階段輪流灌溉。\n三、為利轄區農民週知並配合輪灌作業，避免影響農事耕作，敬請貴局協助於公告欄張貼上開公告，並透過相關管道加強宣導。\n\n正本：○○市政府農業局\n副本：農業部農田水利署',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'doc_113_1',
+                subject: 'official_doc',
+                docType: '簽',
+                year: '113年',
+                label: '公文寫作（簽）',
+                score: 30,
+                content: '情境敘述：\n一、農業部農田水利署○○管理處為促進搭排水質稽查作業之推展，具體落實相關公權力之執行，特依農業部農田水利署「113年度提升灌溉水質檢測效能及技術支援計畫」，辦理「113年度搭排水質稽查作業培訓」研習。\n二、本項課程預定於民國113年9月18日（星期三）下午2時至5時於該管理處○○工作站舉行，培訓對象為該管理處所屬各工作站負責灌溉水質管理有關業務人員，全程參與者核給農田水利事業人員學習時數3小時。\n三、研習課程講座擬聘請○○水質技術研究中心研究員○○○主講，講題為「稽查採樣與樣品監管作業流程示範及實作」。\n四、所需經費為講座鐘點費新臺幣6,000元（2,000元×3小時），交通費依實覈支，擬依行政院訂定之「講座鐘點費支給表」規定，於農業部農田水利署113年度前揭計畫經費項下勻支。\n\n問題：\n依上揭情境，假如您是該管理處承辦人，於聯繫課程主講人同意，並取得課程講授大綱、講座簡歷表及擬妥課程表等前置作業後，試撰擬「簽」1篇，簽之本文內容採3段式撰寫（上簽日期、承辦單位、會辦單位及承辦人皆省略不寫；切勿透露私人姓名）。',
+                reference: '簽\n\n主旨：為辦理「113年度搭排水質稽查作業培訓」研習一案，謹擬具辦理計畫及經費明細，簽請核示。\n\n說明：\n一、依據農業部農田水利署「113年度提升灌溉水質檢測效能及技術支援計畫」辦理，旨在促進搭排水質稽查作業推展並具體落實相關公權力之執行。\n二、旨揭研習預定於113年9月18日（星期三）下午2時至5時假本處○○工作站舉行，培訓對象為本處所屬各工作站負責灌溉水質管理有關業務人員，全程參與者核給農田水利事業人員學習時數3小時。\n三、本次課程已聯繫○○水質技術研究中心研究員○○○同意擔任講座，講題為「稽查採樣與樣品監管作業流程示範及實作」（課程表、講授大綱及講座簡歷表如附件）。\n四、所需經費計講座鐘點費新臺幣6,000元（每小時2,000元，計3小時）及交通費依實覈支，擬依行政院「講座鐘點費支給表」規定，於農業部農田水利署113年度前揭計畫經費項下勻支。\n\n擬辦：\n奉核可後，即依規劃日期辦理研習通知、講座聘請及後續經費核銷事宜。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'doc_111_1',
+                subject: 'official_doc',
+                docType: '簽',
+                year: '111年',
+                label: '公文寫作（簽）',
+                score: 30,
+                content: '背景：\n(一) 行政院農業委員會農田水利署新竹管理處灌區皆為雙期作田，主要灌溉水源來自頭前溪、鳳山溪、客雅溪的臨時攔水壩或永久攔河壩，另抽取地下水為補助水源。\n(二) 新竹管理處曾於111年2月辦理「111年度○○站水門維修工程」公開招標，決標方式採最低標，預算金額為780,000元。\n(三) 承作廠商（XX工程有限公司）於111年5月15日完成該案指定工程，並以X字1110515號函，請新竹管理處辦理驗收。\n(四) 新竹管理處通常由工務組組長為主驗人員，主計室、政風室亦派員監驗。實際驗收日期，業務承辦人將於簽准後，另與主、監驗商訂，並函復承作廠商。\n\n題目：為簽核驗收事宜，撰擬該「簽」的本文內容，結構採兩段式或三段式皆可。\n注意：(1) 請自上列「背景」篩選適切資訊撰擬。(2) 上簽單位、會辦單位、業務承辦人皆省略不寫，切勿透露私人姓名。',
+                reference: '簽\n\n主旨：為辦理「111年度○○站水門維修工程」竣工驗收事宜，簽請核示。\n\n說明：\n一、依據承作廠商XX工程有限公司111年5月15日X字1110515號函辦理。\n二、本處前於111年2月辦理「111年度○○站水門維修工程」公開招標（預算金額新臺幣78萬元，採最低標決標），該案指定工程業於111年5月15日如期竣工。\n三、依本處慣例，本案擬由工務組組長擔任主驗人員，並請主計室及政風室派員監驗。\n\n擬辦：\n奉核可後，即與主驗及監驗人員商訂實際驗收日期，並函復XX工程有限公司屆時派員會同辦理驗收。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'doc_109_1',
+                subject: 'official_doc',
+                docType: '簽',
+                year: '109年',
+                label: '第一題（簽）',
+                score: 30,
+                content: '自民國108年12月新型冠狀病毒(COVID-19)疫情爆發以來，已對全球產業鏈產生干擾。經濟部為協助相關產業因應斷鏈、換鏈問題，辦理「產業創新平台特案補助」，截至109年10月22日計有446案完成技術審查，總申請補助金額約48.3億元。\n「產業升級創新平台計畫專案辦公室」透過內部會議決議，擬籌辦「產業創新平台特案補助論壇」，邀請相關業者出席活動，面對面切磋琢磨。\n\n請代業務承辦人方學桐，撰擬一「簽」文，向主管提報此一活動之具體方案，說明：論壇主題、洽邀業者、舉辦日程、活動費用、預期效益，簽請主管核示。',
+                reference: '簽\n\n主旨：為籌辦「產業創新平台特案補助論壇」，謹擬具活動具體方案，簽請核示。\n\n說明：\n一、依據「產業升級創新平台計畫專案辦公室」內部會議決議辦理。\n二、經濟部辦理「產業創新平台特案補助」，截至109年10月22日已有446案完成技術審查（總申請補助金額約48.3億元），為促進計畫執行廠商交流，彰顯執行成效，擬籌辦本論壇。\n三、活動具體方案如下：\n(一) 論壇主題：聚焦防疫自主技術研發、生產及供應鏈數位化／智慧化與企業持續營運技術。\n(二) 洽邀業者：邀請通過本特案補助審查之446家廠商代表及相關產業公協會出席。\n(三) 舉辦日程：擬訂於109年11月中旬擇期辦理（為期1日）。\n(四) 活動費用：預估場地租借、講師費、資料印製及茶點等經費約新臺幣○○萬元，擬於專案辦公室相關計畫經費項下支應。\n(五) 預期效益：促進受補助業者技術交流與經驗分享，強化產業鏈韌性並擴大研發成果擴散。\n\n擬辦：\n奉核可後，即著手辦理場地洽借、議程確認及邀請函寄發等籌備事宜。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'doc_105_1',
+                subject: 'official_doc',
+                docType: '簽',
+                year: '105年',
+                label: '公文（簽）',
+                score: 30,
+                content: '臺灣地區各農田水利會為紀念章錫綬先生對臺灣水利卓越貢獻，獎勵會員及員工子女學習水利工程有關學科，特設置「錫綬獎學金」，由農田水利會聯合會辦理核發作業。\n依「錫綬獎學金設置要點」：申請人以就讀於公、私立大學水利工程相關科系之各農田水利會會員、員工或其子女、孫子女為限；上一學年兩學期學科總平均成績80分以上、操行成績80分以上、體育成績70分以上。每學年名額共12名，每名發給新臺幣1萬元。本學年申請日期訂於00月00日起至00月00日止，由各相關學校代為受理申請書件後，於00月00日前備文函送農田水利會聯合會彙辦，恕不接受學生個別申請。\n\n請代農田水利會聯合會業務組承辦人方水田撰擬辦理「○○年度錫綬獎學金申請核發作業」相關事宜〔含依據、目的、實施要點（如：申請資格、申請期間、申請書件、申請方式等）〕，簽請總幹事核示。',
+                reference: '簽\n\n主旨：為辦理「○○年度錫綬獎學金申請核發作業」相關事宜，簽請核示。\n\n說明：\n一、依據「錫綬獎學金設置要點」及「○○年度錫綬獎學金申請核發作業計畫書」辦理。\n二、為紀念章錫綬先生對臺灣水利卓越貢獻，並獎勵各農田水利會會員及員工子女、孫子女學習水利工程相關學科、敦品勵學，特辦理本獎學金核發作業。\n三、實施要點如下：\n(一) 申請資格：就讀公、私立大學水利工程相關科系之各農田水利會會員、員工或其子女、孫子女，且上一學年兩學期學科總平均80分以上、操行80分以上、體育70分以上者。\n(二) 名額與金額：每學年共12名，每名發給新臺幣1萬元整，以學科總平均成績高者優先發給。\n(三) 申請期間：自00月00日起至00月00日止。\n(四) 申請書件：申請書（貼妥最近相片）、身分證明文件及正式成績證明單。\n(五) 申請方式：由各相關學校代為受理書件後，於00月00日前備文函送本會彙辦，恕不接受學生個別申請。\n\n擬辦：\n奉核可後，即函請各相關大專校院及各農田水利會協助公告並轉知符合資格之學生依限提出申請。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            // === 115年 農業概要 ===
+            {
+                id: 'ag_115_1',
+                subject: 'agriculture',
+                docType: '',
+                year: '115年',
+                label: '第一題',
+                score: 10,
+                content: '請簡述「輪作」之意義。',
+                reference: '輪作（Rotation cropping）是指在同一塊農田上，依照一定的順序與年限，有計畫地輪流種植不同種類的作物。\n其主要意義在於：\n1. 均衡利用土壤養分：不同作物對養分需求與根系深淺不同，可避免單一養分過度消耗。\n2. 減少病蟲害與雜草：中斷特定病原菌、害蟲及雜草的連續寄主與繁殖週期。\n3. 改善土壤理化性質：如水旱輪作或與豆科綠肥輪作，可增加有機質與固氮能力，維持地力與生態穩定。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_115_2',
+                subject: 'agriculture',
+                docType: '',
+                year: '115年',
+                label: '第二題',
+                score: 10,
+                content: '請簡述「產銷履歷」制度之主要目的。',
+                reference: '產銷履歷（TAP）制度的主要目的包括：\n1. 確保農產品安全：透過第三方驗證與紀錄，確保生產過程符合安全用藥與衛生規範。\n2. 建立資訊透明與可追溯性：從生產、加工到銷售全程紀錄，發生食安問題時可快速追查來源並即時處置。\n3. 提升消費者信心與產品價值：區隔市場、建立品牌信譽，促進農業永續發展與農民收益。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_115_3',
+                subject: 'agriculture',
+                docType: '',
+                year: '115年',
+                label: '第三題',
+                score: 10,
+                content: '請說明「循環農業」之概念，並舉出兩個實際應用例子。',
+                reference: '【概念】：循環農業是指將農業生產過程中產生的副產物或剩餘資材，透過回收、再利用與資源化技術，轉化為其他生產環節的投入資材，以減少資源浪費、降低環境負荷，達到資源永續循環利用的農業模式。\n\n【實際應用例子】：\n1. 稻草或果皮等農業剩餘資材製作堆肥：將原本可能焚燒或廢棄的植物殘體發酵製成有機堆肥，施回農田改善土壤有機質。\n2. 禽畜糞便厭氧發酵（沼氣發電與沼液沼渣再利用）：將養豬場廢水與糞便進行沼氣發電，發酵後的沼液與沼渣則作為農田液態肥料使用。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_115_4',
+                subject: 'agriculture',
+                docType: '',
+                year: '115年',
+                label: '第四題',
+                score: 10,
+                content: '綠肥作物與覆蓋作物同屬於雜用作物，兩者在田間管理中皆扮演重要角色。請依據其定義與實務用途，簡述綠肥作物與覆蓋作物在土壤改良與環境保護功能上的核心差異。',
+                reference: '1. 綠肥作物（Green manure crops）：\n主要目的為「培肥地力」。在作物生長至一定時期（如開花期）時，將其新鮮植體翻耕掩埋入土中，藉由微生物分解提供土壤有機質與養分（尤其是豆科作物可固氮），核心功能在於提升土壤肥力與改善土壤理化性質。\n\n2. 覆蓋作物（Cover crops）：\n主要目的為「保護地表」。種植於果園行間或休耕農地表面，利用其枝葉與根系覆蓋土壤，核心功能在於防止雨水沖蝕與表土流失、抑制雜草生長、調節土溫與保持土壤水分，著重於水土保持與環境保護。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_115_5',
+                subject: 'agriculture',
+                docType: '',
+                year: '115年',
+                label: '第五題',
+                score: 15,
+                content: '害蟲防治是作物保護與健康管理的關鍵。請列舉害蟲防治的三大主要方法(物理、化學與生物防治法)，並簡述各方法的核心原理或實務操作手段。',
+                reference: '1. 物理防治法：\n核心原理是利用物理因子（光、熱、電、機械阻隔等）直接殺滅害蟲或阻斷其接觸作物。實務手段包括：設置防蟲網、套袋、黃色黏蟲紙、誘蟲燈（趨光性）、高溫蒸氣消毒或淹水等。\n\n2. 化學防治法：\n核心原理是利用化學合成藥劑或天然萃取物質，干擾害蟲生理機能或直接毒殺害蟲。實務手段包括：依安全用藥規範噴灑殺蟲劑、忌避劑或使用性費洛蒙誘殺（干擾交配）等。\n\n3. 生物防治法：\n核心原理是利用自然界中的天敵或微生物來抑制害蟲族群密度。實務手段包括：釋放捕食性天敵（如草蛉、瓢蟲）或寄生蜂，以及施用微生物製劑（如蘇力菌、黑殭菌）進行防治。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_115_6',
+                subject: 'agriculture',
+                docType: '',
+                year: '115年',
+                label: '第六題',
+                score: 15,
+                content: '請解釋下列名詞：\n(一)土壤品質。【5分】\n(二)土石流。【5分】\n(三)再生稻。【5分】',
+                reference: '(一) 土壤品質：指土壤在自然或人為管理生態系統中，維持生物生產力、維持環境品質（如淨化水質、緩衝污染物）以及促進動植物健康的能力。\n(二) 土石流：指泥、砂、礫及巨石等物質與水混合後，受重力作用沿坡面或溝谷向下快速流動的現象，常發生於坡度陡峭、土石鬆軟且逢豪雨集中的山區。\n(三) 再生稻：指第一期水稻收割後，不重新整地插秧，直接利用殘留於田間的稻樁（宿根）腋芽，透過適當的水肥管理使其重新萌蘖、抽穗並再次收穫的栽培方式。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            // === 113年 農業概論 ===
+            {
+                id: 'ag_113_1',
+                subject: 'agriculture',
+                docType: '',
+                year: '113年',
+                label: '第一題',
+                score: 10,
+                content: '請說明植物有性繁殖及無性繁殖的優缺點？',
+                reference: '1. 有性繁殖（種子繁殖）：\n- 優點：繁殖係數高、種子易於貯藏與運輸、根系深且抗逆境能力強、可產生基因變異利於育種、不易將母株病毒傳給子代。\n- 缺點：性狀易分離無法完全保持母本優良特性、幼年期長（開花結果較慢）。\n\n2. 無性繁殖（營養繁殖，如扦插、嫁接、壓條、組織培養）：\n- 優點：能完整保留母株優良性狀（遺傳一致）、縮短幼年期提早開花結果、可繁殖無種子或種子發芽困難的植物。\n- 缺點：繁殖材料體積大不易貯運、容易將母株系統性病毒病傳給後代、族群遺傳單一化對環境變遷或病蟲害抵抗力較弱。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_113_2',
+                subject: 'agriculture',
+                docType: '',
+                year: '113年',
+                label: '第二題',
+                score: 10,
+                content: '請說明永續農業及有機農業的定義？',
+                reference: '1. 永續農業（Sustainable Agriculture）：\n指在兼顧經濟效益、環境保護與社會公平的前提下，合理利用自然資源與生態法則，減少對不可再生資源的依賴，以維持長期農業生產力與生態平衡的農業經營體系。\n\n2. 有機農業（Organic Agriculture）：\n指基於生態平衡及養分循環原理，不施用化學肥料及化學合成農藥，不使用基因改造生物及其產品，並遵循相關驗證基準，以維持土壤肥力與環境永續的農業生產方式。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_113_3',
+                subject: 'agriculture',
+                docType: '',
+                year: '113年',
+                label: '第三題',
+                score: 15,
+                content: '請說明何謂綜合害蟲管理(Integrated pest management; IPM)？',
+                reference: '綜合害蟲管理（IPM）是一種以生態學為基礎的害蟲防治策略，核心精神在於「將害蟲族群密度控制在經濟危害水準（EIL）以下」，而非追求完全消滅害蟲。\n\n其主要原則與作法包括：\n1. 預防為主：選擇抗病蟲害品種、輪作、合理施肥與田間衛生管理。\n2. 定期監測：利用性費洛蒙、黏蟲紙或田間調查，掌握害蟲發生動態。\n3. 整合多種防治手段：優先採用耕作防治、物理防治與生物防治，僅在害蟲密度達到防治基準時，才謹慎、精準地使用低毒性化學農藥，以降低對環境、天敵與人體的危害。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_113_4',
+                subject: 'agriculture',
+                docType: '',
+                year: '113年',
+                label: '第四題',
+                score: 10,
+                content: '請說明第一次綠色革命促成水稻、小麥與玉米增產的原因？',
+                reference: '第一次綠色革命（約1960年代）促成水稻、小麥與玉米大幅增產的主要原因：\n1. 育成半矮性高產品種：如國際稻米研究所（IRRI）育成抗倒伏、分蘗力強、收穫指數高的半矮性水稻（如IR8）及半矮性小麥，能承受高量施肥而不易倒伏。\n2. 化學肥料與農藥的普及：大量施用氮磷鉀化學肥料及病蟲草害防治藥劑，充分發揮高產品種的產量潛力。\n3. 灌溉水利設施的擴建：改善農田供水穩定度，使作物不受乾旱限制並增加複種指數。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_113_5',
+                subject: 'agriculture',
+                docType: '',
+                year: '113年',
+                label: '第五題',
+                score: 10,
+                content: '請說明作物栽培制度中輪作(rotation cropping)與連作(continuous cropping)之定義，並分別舉例說明。',
+                reference: '1. 輪作（Rotation cropping）：\n- 定義：在同一塊農田上，依一定順序與時期輪流種植不同作物。\n- 舉例：臺灣中南部常見的「水稻－玉米－田菁（綠肥）」水旱輪作模式。\n\n2. 連作（Continuous cropping）：\n- 定義：在同一塊農田上，連續數季或數年重複種植同一種作物。\n- 舉例：部分專業區連續多年種植水稻（一期稻接二期稻），或設施內連續種植番茄、草莓等（易發生連作障礙）。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_113_6',
+                subject: 'agriculture',
+                docType: '',
+                year: '113年',
+                label: '第六題',
+                score: 15,
+                content: '請解釋下列名詞：\n(一)植物組織培養。【3分】\n(二)雜糧作物。【3分】\n(三)生物多樣性。【3分】\n(四)更年性果實。【3分】\n(五)碳匯。【3分】',
+                reference: '(一) 植物組織培養：在無菌且人工控制的環境下，將植物的細胞、組織或器官（培植體）培養於含有養分與植物生長調節劑的培養基中，使其再生為完整植株的技術。\n(二) 雜糧作物：指除水稻與小麥等主要糧食作物以外，可供食用、飼料或加工用的穀類、豆類及薯類作物，如玉米、甘藷、大豆、落花生、紅豆等。\n(三) 生物多樣性：指地球上所有生物及其所構成生態系統的變異性，包含遺傳（基因）多樣性、物種多樣性與生態系多樣性三個層次。\n(四) 更年性果實：指果實採收後或成熟過程中，會出現呼吸率與乙烯釋放量急劇上升的現象，並伴隨後熟軟化與香氣產生，如香蕉、芒果、番茄、蘋果等。\n(五) 碳匯：指能從大氣中吸收並長期儲存二氧化碳的系統或載體（如森林、農田土壤、海洋等），有助於減緩全球暖化。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            // === 111年 農業概論 ===
+            {
+                id: 'ag_111_1',
+                subject: 'agriculture',
+                docType: '',
+                year: '111年',
+                label: '第一題',
+                score: 10,
+                content: '主管機關為辦理農田水利事業區域之灌溉管理，得於所屬機關內設置灌溉管理組織，辦理哪些事項？',
+                reference: '依《農田水利法》規定，灌溉管理組織辦理下列事項：\n1. 農田水利設施之興建、管理、改善及維護。\n2. 農田水利事業區域內之灌溉、排水管理及水質監視。\n3. 農田水利災害之預防及搶救。\n4. 農田水利事業區域內灌溉用水之調配及監督。\n5. 其他有關農田水利事業之事項。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_111_2',
+                subject: 'agriculture',
+                docType: '',
+                year: '111年',
+                label: '第二題',
+                score: 10,
+                content: '臺灣多酸性土壤，有何不利之影響？【5分】應如何改善？【5分】',
+                reference: '【不利影響】：\n1. 養分有效性降低：磷容易被鐵、鋁固定成難溶性磷酸鹽；鈣、鎂、鉀等鹽基離子易淋洗流失。\n2. 毒害問題：酸性條件下鋁、錳溶解度增加，易對作物根系產生毒害。\n3. 微生物活動受阻：抑制固氮菌與硝化菌等有益微生物活性，影響有機質分解與養分循環。\n\n【改善方法】：\n1. 施用石灰資材：如石灰石粉、苦土石灰（含鎂）、蚵殼粉等，中和土壤酸度並補充鈣、鎂。\n2. 增施有機質肥料：提高土壤緩衝能力與陽離子交換能量（CEC），並螯合游離鋁離子。\n3. 選擇鹼性或中性肥料，避免長期偏施酸性肥料（如硫酸銨）。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_111_3',
+                subject: 'agriculture',
+                docType: '',
+                year: '111年',
+                label: '第三題',
+                score: 10,
+                content: '何謂間作(interplanting)？【5分】有何優點？【5分】',
+                reference: '【定義】：\n間作是指在同一塊農田上，於同一生育期間內，將兩種或兩種以上的作物依一定行距或比例同時混合或間隔種植的栽培制度（例如玉米與大豆間作、果園行間種植短期蔬菜）。\n\n【優點】：\n1. 提高土地與光能利用率：不同株高與根系深淺的作物搭配，可立體利用空間、陽光與水分養分。\n2. 降低病蟲害與雜草發生：增加田間生物多樣性，干擾害蟲尋覓寄主，並覆蓋地表抑制雜草。\n3. 分散經營風險：若其中一種作物受災或價格下跌，仍有另一種作物可維持收益，提升單位面積總產值。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_111_4',
+                subject: 'agriculture',
+                docType: '',
+                year: '111年',
+                label: '第四題',
+                score: 10,
+                content: '說明土壤添加有機質的功效。',
+                reference: '土壤添加有機質的功效可分為物理、化學與生物三方面：\n1. 改善土壤物理性質：促進土壤團粒構造形成，增加孔隙度、通氣性與透水性，同時提高保水力，減少土壤板結與沖蝕。\n2. 改善土壤化學性質：提供作物緩效性養分（氮、磷、硫及微量元素）；顯著提高土壤陽離子交換能量（CEC），增強保肥力；並提升土壤酸鹼緩衝能力。\n3. 促進土壤生物活性：作為土壤有益微生物與蚯蚓等的碳源與能量來源，增加微生物多樣性，抑制土傳性病害發生。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_111_5',
+                subject: 'agriculture',
+                docType: '',
+                year: '111年',
+                label: '第五題',
+                score: 15,
+                content: '特用作物依形態及用途可分為哪幾類？並請各列舉臺灣有栽培的作物說明之。',
+                reference: '特用作物依用途主要可分為下列幾類（舉臺灣常見栽培作物）：\n1. 糖料作物：供製糖用，如甘蔗。\n2. 嗜好（飲料）作物：供飲用或提神，如茶樹、咖啡。\n3. 油料作物：種子富含油脂供榨油，如落花生、芝麻、油茶（苦茶）。\n4. 纖維作物：取其韌皮或種子纖維供紡織造紙，如亞麻、苧麻。\n5. 藥用與保健作物：具藥理或保健功能，如當歸、丹參、山藥、杭菊。\n6. 香料作物：具特殊芳香物質，如香茅、薄荷、迷迭香。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_111_6',
+                subject: 'agriculture',
+                docType: '',
+                year: '111年',
+                label: '第六題',
+                score: 15,
+                content: '說明滴水灌溉之灌溉方式及特性。',
+                reference: '【灌溉方式】：\n滴水灌溉（滴灌）是利用低壓管路系統，將過濾後的灌溉水（可同時混入水溶性肥料，即肥灌）輸送至田間，並透過安裝在作物根系附近的滴頭，以極低流量、點滴方式緩慢且均勻地滲入土壤根域。\n\n【特性】：\n1. 極度節水：大幅減少地表蒸發、深層滲漏與田間逕流，灌溉水利用效率最高（可達90%以上）。\n2. 精準肥灌與省工：可將水分與養分直接送達根區，減少肥料流失與雜草滋生，並易於自動化控制。\n3. 適應性高：不受地形起伏或風力影響，且葉片保持乾燥，可減少葉部病害。\n4. 缺點：初期管路設備投資成本較高，且滴頭孔徑小，若水質過濾不當易發生堵塞。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            // === 109年 農業概論 ===
+            {
+                id: 'ag_109_1',
+                subject: 'agriculture',
+                docType: '',
+                year: '109年',
+                label: '第一題',
+                score: 10,
+                content: '「農為國本，本固邦寧」，農業(Agriculture)的發展與人類文明的演進密不可分，也是各國社會與經濟發展的指標。請回答下列問題：\n(一)農業的意義與範圍為何？【4分】\n(二)農業的特色為何？【6分】',
+                reference: '(一) 農業的意義與範圍：\n農業是人類利用自然資源（陽光、空氣、水、土壤）與生物生長發育機能，透過勞力與技術投入，從事動植物生產及相關加工運銷的產業。其範圍涵蓋「農、林、漁、牧」四大部門，並延伸至農產加工、運銷及休閒農業。\n\n(二) 農業的特色：\n1. 生產對象為有生命的動植物，受生理週期限制。\n2. 高度依賴自然環境與氣候條件，具季節性與地域性。\n3. 生產週期長，資金週轉慢，且農產品多具易腐性。\n4. 兼具「生產、生活、生態」三生一體的公益與外部效益（如糧食安全、水土保持）。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_109_2',
+                subject: 'agriculture',
+                docType: '',
+                year: '109年',
+                label: '第二題',
+                score: 15,
+                content: '農產品(Agricultural Products)包括作物、畜產和漁產等產品，在收穫後容易腐敗(Perishable)而失去商品價值。人們為了維護產品之品質及利用價值等目的，研發了多種農產品加工技術。請列舉出5種常用的農產品加工方法及其依據的原理。',
+                reference: '1. 乾燥法（如日曬、熱風乾燥、冷凍乾燥）：降低農產品中的水分含量與水活性，抑制微生物繁殖與酵素反應。\n2. 低溫保藏法（冷藏、冷凍）：利用低溫降低微生物生長速率及農產品自身的呼吸與酵素活性，延緩腐敗。\n3. 加熱殺菌與罐頭加工：利用高溫殺滅微生物與破壞酵素，並透過密封包裝隔絕外界空氣與細菌再侵入。\n4. 發酵加工（如醬油、泡菜、優格、釀酒）：利用有益微生物（乳酸菌、酵母菌等）代謝產生酸、醇等物質，抑制腐敗菌生長並增添風味。\n5. 醃漬與糖漬法（鹽漬、糖漬）：利用高濃度食鹽或糖液產生高滲透壓，使微生物細胞脫水而無法生長。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_109_3',
+                subject: 'agriculture',
+                docType: '',
+                year: '109年',
+                label: '第三題',
+                score: 15,
+                content: '近年來，全球暖化(Global warming)或氣候變遷(Climate change)等議題，經常出現在報章、雜誌及影音媒體，它顯著地影響社會與經濟發展，當然也影響到每個人的日常，故現代農民或公民對此應該深切了解。請回答下列問題：\n(一)氣候(Climate)和天氣(Weather)的異同？【4分】\n(二)溫室氣體(Greenhouse gas)有哪些？【4分】它們的來源？【4分】\n(三)溫室效應(Greenhouse effect)自然形成的模式(過程)？【3分】',
+                reference: '(一) 氣候與天氣的異同：\n- 相同點：兩者皆用來描述大氣的溫度、濕度、氣壓、風向、降雨等氣象要素。\n- 相異點：「天氣」指短時間內（數小時至數天）大氣的瞬間變化狀態；「氣候」指某一地區長時間（通常為30年以上）天氣狀況的統計平均與變化趨勢。\n\n(二) 溫室氣體與來源：\n- 常見溫室氣體：二氧化碳（CO₂）、甲烷（CH₄）、氧化亞氮（N₂O）、水氣（H₂O）及氟氯碳化物等。\n- 來源：化石燃料燃燒與森林砍伐（CO₂）、反芻動物消化與水稻田厭氧發酵及垃圾掩埋（CH₄）、過量施用氮肥與工業排放（N₂O）。\n\n(三) 溫室效應自然形成過程：\n太陽短波輻射穿透大氣層照射地球表面使地表增溫，地表隨即向外輻射長波紅外線；大氣中的溫室氣體會吸收部分長波輻射並將熱量留存於大氣中，再反射回地表，使地球維持適宜生物生存的溫度。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_109_4',
+                subject: 'agriculture',
+                docType: '',
+                year: '109年',
+                label: '第四題',
+                score: 15,
+                content: '肥料的種類可依下列六種方式進行分類，請依序說明：\n(一)原料來源。\n(二)要素主成分。\n(三)施肥目的。\n(四)肥料化學反應。\n(五)肥料的快慢。\n(六)施肥時期。',
+                reference: '(一) 依原料來源：分為有機質肥料（如堆肥、綠肥、動物糞便）與無機（化學）肥料（如尿素、過磷酸鈣）。\n(二) 依要素主成分：分為單質肥料（僅含氮、磷、鉀其中一種主成分）與複合肥料（含兩種以上主成分）。\n(三) 依施肥目的：分為直接肥料（直接供給作物養分）與間接肥料（改良土壤理化性質為主，如石灰、石膏）。\n(四) 依肥料化學反應：分為酸性肥料（如硫酸銨）、中性肥料（如尿素）與鹼性肥料（如草木灰、氰氮化鈣）。\n(五) 依肥料的快慢：分為速效性肥料（施用後迅速溶解被吸收，如硝態氮）、緩效性肥料（需經微生物分解或緩慢釋放，如堆肥、控釋肥）與遲效性肥料。\n(六) 依施肥時期：分為基肥（播種或定植前施入土中）與追肥（作物生長期中分次補充施用）。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_109_5',
+                subject: 'agriculture',
+                docType: '',
+                year: '109年',
+                label: '第五題',
+                score: 15,
+                content: '在農場操作上水分管理為重要工作，請說明造成田間作物水分生理失衡的各種可能因素。',
+                reference: '造成田間作物水分生理失衡（缺水萎凋或淹水逆境）的可能因素包括：\n1. 土壤水分過少（乾旱）：長期無雨或灌溉不足，土壤含水量低於永久萎凋點，根系無法吸收足夠水分。\n2. 土壤水分過多（淹水／排水不良）：土壤孔隙充滿水分導致缺氧，根部呼吸作用受阻而腐爛，反而喪失吸水能力（生理乾旱）。\n3. 土壤鹽分過高（EC值過高）：過量施肥或海水入侵導致土壤滲透壓升高，根系吸水困難甚至發生反滲透脫水。\n4. 氣候環境劇變：高溫、強風或低濕度導致葉片蒸散作用過快，超過根系吸水速率。\n5. 根系受損：線蟲、土傳病害、地下害蟲危害或低土溫，皆會降低根系吸收水分的能力。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            // === 105年 農業概論 ===
+            {
+                id: 'ag_105_1',
+                subject: 'agriculture',
+                docType: '',
+                year: '105年',
+                label: '第一題',
+                score: 15,
+                content: '作物病害的起因可分為生物性病原和非生物性病原。請舉出五種非生物性病害的起因，並說明這些因子是如何造成作物發生病害？及其病徵為何？',
+                reference: '1. 養分缺乏或過剩：土壤缺乏必需元素（如缺鈣引起番茄尻腐病、缺鎂引起老葉葉脈間黃化）或施肥過量造成肥傷，導致生理代謝異常與組織壞死。\n2. 溫度逆境（高溫日燒或低溫寒害）：極端溫度破壞細胞膜通透性與酵素活性；病徵為葉片或果實出現水浸狀斑塊、褐變焦枯或組織凍傷壞死。\n3. 水分失調（乾旱或浸水）：缺水使細胞膨壓喪失而萎凋枯死；淹水則使根部缺氧壞死，地上部黃化落葉。\n4. 空氣污染（如臭氧、二氧化硫）：有毒氣體經氣孔進入葉肉破壞葉綠體，造成葉片出現點狀壞死斑、褪色或葉緣焦枯。\n5. 農藥或除草劑藥害：濃度過高或誤用導致作物生理受阻，出現葉片捲曲、畸形、白化或燒灼斑。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_105_2',
+                subject: 'agriculture',
+                docType: '',
+                year: '105年',
+                label: '第二題',
+                score: 15,
+                content: '農產加工是利用化學、物理或微生物方法改變農產品的型式以增進其利用性。請舉出五項可由農產加工所帶來的益處。',
+                reference: '1. 延長保存期限：透過乾燥、殺菌、冷凍或醃漬等處理，抑制微生物與酵素作用，減少腐敗損耗。\n2. 調節產銷與穩定價格：在盛產期將過剩農產品加工貯存，避免賤價傷農，並於淡季供應市場。\n3. 提高產品附加價值：將初級農產品轉化為精緻食品或伴手禮，大幅增加農民與產業收益。\n4. 增進食用品質與風味：改變口感、香氣或去除不良物質（如豆類加熱去抗營養因子），提升適口性與消化率。\n5. 方便運輸與食用：縮小體積、減輕重量或製成即食產品，符合現代消費需求並利於外銷。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_105_3',
+                subject: 'agriculture',
+                docType: '',
+                year: '105年',
+                label: '第三題',
+                score: 10,
+                content: '森林佔台灣全島面積的50%以上，除了林木本身具有可直接利用的經濟效益外，森林還具有許多重要的間接效益；請舉出五項並簡要說明。',
+                reference: '1. 涵養水源：林地枯枝落葉層與深厚根系能截留雨水、減緩地表逕流並增加地下水補注，穩定河川水量。\n2. 水土保持與防災：樹冠緩衝雨滴衝擊，根系緊抓土壤，可防止表土沖蝕、崩塌與土石流發生。\n3. 調節氣候與固碳：森林透過蒸散作用調節局部溫濕度，並進行光合作用吸收大量二氧化碳（碳匯），減緩全球暖化。\n4. 維護生物多樣性：提供野生動植物多樣化的棲息地與食物來源，維持生態系穩定。\n5. 遊憩與環境淨化：提供森林浴、生態旅遊與環境教育場所，同時具備防風、防砂、減噪與淨化空氣功能。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_105_4',
+                subject: 'agriculture',
+                docType: '',
+                year: '105年',
+                label: '第四題',
+                score: 10,
+                content: '土壤是作物生長的培養體，它是岩石風化後的產物，由礦石、有機質、空氣及水組成。請問：\n(一)土壤中有機質的來源為何？【3分】\n(二)土壤有機質對植物的生長有何重要性？【3分】\n(三)土壤有機質對土壤的性質又有何重要性？【4分】',
+                reference: '(一) 土壤有機質的來源：\n主要來自植物殘體（枯枝落葉、根系、綠肥）、動物排泄物與殘體（禽畜糞便、蚯蚓等）、土壤微生物菌體以及人為施入的有機質肥料（堆肥）。\n\n(二) 對植物生長的重要性：\n提供植物生長所需的氮、磷、硫及微量元素等緩效性養分；分解過程中產生的有機酸與生長調節物質亦可促進根系發育。\n\n(三) 對土壤性質的重要性：\n1. 物理性：促進團粒構造形成，改善通氣性、透水性與保水力。\n2. 化學性：提高陽離子交換能量（CEC）增強保肥力，並增加土壤酸鹼緩衝能力。\n3. 生物性：提供微生物能量來源，促進有益微生物繁殖。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_105_5',
+                subject: 'agriculture',
+                docType: '',
+                year: '105年',
+                label: '第五題',
+                score: 10,
+                content: '請說明良好的禽畜飼養管理應注意的重要項目有哪些？',
+                reference: '良好的禽畜飼養管理應注意下列項目：\n1. 品種選擇與引種：選擇生產性能佳、抗病力強之優良品種，並做好新進動物檢疫隔離。\n2. 營養與飼料管理：依動物不同生長階段（如幼畜、懷孕、泌乳）提供均衡且衛生無污染的飼料與清潔飲水。\n3. 畜舍環境控制：維持適當的溫度、濕度、通風換氣與光照，並控制適當飼養密度以減少緊迫。\n4. 衛生防疫與生物安全：定期清潔消毒畜舍、落實人員車輛管制、依計畫施打疫苗與驅蟲。\n5. 廢棄物處理：妥善處理禽畜糞尿與廢水（如沼氣發酵、堆肥化），符合環保法規並減少惡臭。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            },
+            {
+                id: 'ag_105_6',
+                subject: 'agriculture',
+                docType: '',
+                year: '105年',
+                label: '第六題',
+                score: 10,
+                content: '水稻的生長發育與水分的供應有密切關係。水稻在插秧後到完熟期大致經過成活期、分蘗期、幼穗形成期、孕穗期、乳熟期、成熟期等階段。請說明各階段在灌溉排水方面的控制原則。(可以田水的深淺度來表示)',
+                reference: '水稻各生育階段的灌溉排水控制原則如下：\n1. 成活期（插秧後）：採「深水灌溉」（約 5~7 公分），以保護幼苗減少風吹搖動與低溫傷害，促進新根發育。\n2. 分蘗期（分蘗盛期前）：採「淺水灌溉」（約 2~3 公分）或間歇灌溉，提高土溫與通氣性，促進有效分蘗；至有效分蘗終止期時進行「曬田（排水）」7~10 天，抑制無效分蘗並促進根系深扎。\n3. 幼穗形成期至孕穗期（抽穗前）：此為水稻需水最敏感時期，應恢復「深水灌溉」（約 5~8 公分），確保幼穗正常發育與減數分裂。\n4. 乳熟期（抽穗後）：維持「淺水灌溉」或濕潤狀態（乾濕交替），維持根系活力以利光合產物輸送至穀粒。\n5. 成熟期（黃熟期至收穫前）：逐漸「斷水排水」，保持田土乾燥，以利穀粒充實、提升米質並方便機械收割。',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            }
+        ];
+
+        let currentView = 'home';
+        let currentSubjectId = null;
+        let currentFilter = 'all';
+        let currentDocTypeFilter = 'all';
+        let deleteTargetId = null;
+        let isClearAllMode = false;
+
+        // ==========================================
+        // 2. 初始化與畫面導航
+        // ==========================================
+        const LOCAL_STORAGE_KEY = 'non_choice_quiz_questions_v1';
+        const IDB_NAME = 'NonChoiceQuizDB';
+        const IDB_STORE = 'quizState';
+
+        function openQuizDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveToIDB(data) {
+            try {
+                const db = await openQuizDB();
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(data, LOCAL_STORAGE_KEY);
+            } catch (err) {
+                console.warn('IndexedDB 儲存失敗:', err);
+            }
+        }
+
+        async function loadFromIDB() {
+            try {
+                const db = await openQuizDB();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(LOCAL_STORAGE_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function saveToLocal() {
+            const payload = JSON.stringify(questions);
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, payload);
+            } catch (err) {
+                console.warn('localStorage 儲存失敗:', err);
+            }
+            try {
+                window.name = 'QUIZ_STATE:' + payload;
+            } catch (err) {
+                // 忽略 window.name 限制
+            }
+            saveToIDB(questions);
+        }
+
+        async function loadFromLocal() {
+            try {
+                const idbData = await loadFromIDB();
+                if (Array.isArray(idbData) && idbData.length > 0) {
+                    questions = idbData.map(q => ({ ...q, isGrading: false }));
+                    return true;
+                }
+            } catch (err) {
+                console.warn('讀取 IndexedDB 失敗:', err);
+            }
+
+            try {
+                const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        questions = parsed.map(q => ({ ...q, isGrading: false }));
+                        return true;
+                    }
+                }
+            } catch (err) {
+                console.warn('讀取 localStorage 失敗:', err);
+            }
+
+            try {
+                if (window.name && window.name.startsWith('QUIZ_STATE:')) {
+                    const parsed = JSON.parse(window.name.slice('QUIZ_STATE:'.length));
+                    if (Array.isArray(parsed)) {
+                        questions = parsed.map(q => ({ ...q, isGrading: false }));
+                        return true;
+                    }
+                }
+            } catch (err) {
+                console.warn('讀取 window.name 失敗:', err);
+            }
+            return false;
+        }
+
+        window.getQuestionsRef = () => questions;
+        window.setQuestionsFromCloud = (cloudList) => {
+            questions = cloudList;
+            saveToLocal();
+            updateTotalCount();
+            if (currentView === 'home') renderHome();
+            if (currentView === 'quiz') renderQuizPage();
+            if (!document.getElementById('manage-modal').classList.contains('hidden')) {
+                renderManageList();
+            }
+        };
+
+        window.onload = async () => {
+            await loadFromLocal();
+            renderHome();
+            updateTotalCount();
+            if (window.initCloudStorage) {
+                window.initCloudStorage();
+            }
+        };
+
+        function navigateTo(view, subjectId = null) {
+            currentView = view;
+            if (view === 'home') {
+                document.getElementById('view-home').classList.remove('hidden');
+                document.getElementById('view-quiz').classList.add('hidden');
+                renderHome();
+            } else if (view === 'quiz' && subjectId) {
+                currentSubjectId = subjectId;
+                currentFilter = 'all';
+                currentDocTypeFilter = 'all';
+                document.getElementById('view-home').classList.add('hidden');
+                document.getElementById('view-quiz').classList.remove('hidden');
+                renderQuizPage();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateTotalCount() {
+            document.getElementById('total-questions-count').textContent = questions.length;
+        }
+
+        // ==========================================
+        // 3. 首頁渲染
+        // ==========================================
+        function renderHome() {
+            // 渲染頂部學習進度總覽
+            const total = questions.length;
+            const masteredTotal = questions.filter(q => q.status === 'mastered').length;
+            const reviewTotal = questions.filter(q => q.status === 'review').length;
+            const progressPercent = total > 0 ? Math.round((masteredTotal / total) * 100) : 0;
+
+            document.getElementById('home-summary-banner').innerHTML = `
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-[#4B8364]"></span>
+                        <h2 class="text-base sm:text-lg font-bold text-[#2D312E]">學習進度總覽</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[#7A7D78]">涵蓋公文、農業概論與農田灌溉排水概要，點擊下方科目即可開始練習與 AI 批改。</p>
+                </div>
+                <div class="flex items-center gap-4 sm:gap-6 shrink-0 bg-[#FAF8F5] px-4 py-3 rounded-xl border border-[#EAE6DF]">
+                    <div class="text-center">
+                        <div class="text-xs text-[#7A7D78]">總題數</div>
+                        <div class="text-lg font-bold text-[#2D312E]">${total}</div>
+                    </div>
+                    <div class="w-px h-7 bg-[#E6E2D8]"></div>
+                    <div class="text-center">
+                        <div class="text-xs text-[#7A7D78]">已熟練</div>
+                        <div class="text-lg font-bold text-[#4B8364]">${masteredTotal}</div>
+                    </div>
+                    <div class="w-px h-7 bg-[#E6E2D8]"></div>
+                    <div class="text-center">
+                        <div class="text-xs text-[#7A7D78]">需複習</div>
+                        <div class="text-lg font-bold text-amber-600">${reviewTotal}</div>
+                    </div>
+                    <div class="w-px h-7 bg-[#E6E2D8] hidden sm:block"></div>
+                    <div class="hidden sm:block w-28 space-y-1.5">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-[#7A7D78]">熟練度</span>
+                            <span class="font-semibold text-[#2D312E]">${progressPercent}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-[#EAE6DF] rounded-full overflow-hidden">
+                            <div class="h-full bg-[#4B8364] rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const grid = document.getElementById('subjects-grid');
+            grid.innerHTML = SUBJECTS.map(sub => {
+                const subQuestions = questions.filter(q => q.subject === sub.id);
+                const masteredCount = subQuestions.filter(q => q.status === 'mastered').length;
+                return `
+                    <div onclick="navigateTo('quiz', '${sub.id}')" class="bg-white rounded-2xl border border-[#EAE6DF] p-6 cursor-pointer card-hover flex flex-col justify-between min-h-[180px]">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="text-xs font-medium px-3 py-1 rounded-full ${sub.badgeBg} ${sub.badgeText}">
+                                    ${sub.category} • ${sub.weight}
+                                </span>
+                                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-[#F5F3EE] text-[#686B66]">
+                                    ${sub.typeTag}
+                                </span>
+                            </div>
+                            <h2 class="text-xl font-bold text-[#2D312E] mb-2">${sub.name}</h2>
+                        </div>
+                        <div class="pt-4 border-t border-[#F2EFE9] flex items-center justify-between text-sm">
+                            <div class="flex items-center gap-2.5 text-[#686B66]">
+                                <span>非選擇題：<strong class="text-[#2D312E]">${subQuestions.length}</strong> 題</span>
+                                ${subQuestions.length > 0 ? `<span class="text-xs text-[#4B8364] bg-[#EBF3EE] px-2 py-0.5 rounded-md">已熟練 ${masteredCount}</span>` : ''}
+                            </div>
+                            <span class="text-[#4A6B82] font-medium flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                                進入刷題
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 4. 刷題頁面渲染與互動
+        // ==========================================
+        function setFilter(filter) {
+            currentFilter = filter;
+            renderQuizPage();
+        }
+
+        function setDocTypeFilter(docType) {
+            currentDocTypeFilter = docType;
+            renderQuizPage();
+        }
+
+        function renderQuizPage() {
+            const subject = SUBJECTS.find(s => s.id === currentSubjectId);
+            if (!subject) return;
+
+            // 更新標頭
+            const badgeEl = document.getElementById('quiz-subject-badge');
+            badgeEl.className = `text-xs px-2.5 py-0.5 rounded-full font-medium ${subject.badgeBg} ${subject.badgeText}`;
+            badgeEl.textContent = subject.category;
+            document.getElementById('quiz-subject-title').textContent = subject.name;
+
+            const subQuestions = questions.filter(q => q.subject === currentSubjectId);
+            const mastered = subQuestions.filter(q => q.status === 'mastered').length;
+            const review = subQuestions.filter(q => q.status === 'review').length;
+            document.getElementById('quiz-subject-stats').textContent = `共 ${subQuestions.length} 題 ｜ 已熟練 ${mastered} 題 ｜ 需複習 ${review} 題`;
+
+            // 更新篩選按鈕樣式
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === currentFilter) {
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#2D312E] shadow-xs transition-all whitespace-nowrap';
+                } else {
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#686B66] hover:text-[#2D312E] transition-all whitespace-nowrap';
+                }
+            });
+
+            // 公文專屬分類篩選列顯示與樣式
+            const docFilterBar = document.getElementById('doc-type-filter-bar');
+            if (currentSubjectId === 'official_doc') {
+                docFilterBar.classList.remove('hidden');
+                docFilterBar.classList.add('flex');
+                document.querySelectorAll('.doc-filter-btn').forEach(btn => {
+                    if (btn.dataset.docFilter === currentDocTypeFilter) {
+                        btn.className = 'doc-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-[#4A5E73] text-white shadow-2xs transition-all';
+                    } else {
+                        btn.className = 'doc-filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-[#F5F3EE] text-[#686B66] hover:text-[#2D312E] transition-all';
+                    }
+                });
+            } else {
+                docFilterBar.classList.add('hidden');
+                docFilterBar.classList.remove('flex');
+            }
+
+            // 篩選題目
+            const filtered = subQuestions.filter(q => {
+                if (currentSubjectId === 'official_doc' && currentDocTypeFilter !== 'all') {
+                    if (q.docType !== currentDocTypeFilter) return false;
+                }
+                if (currentFilter === 'unpracticed') return q.status === 'none';
+                if (currentFilter === 'mastered') return q.status === 'mastered';
+                if (currentFilter === 'review') return q.status === 'review';
+                return true;
+            });
+
+            const listEl = document.getElementById('questions-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-[#EAE6DF] p-12 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-full bg-[#F5F3EE] text-[#8C8F8A] flex items-center justify-center mx-auto">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <p class="text-[#545853] font-medium">目前此分類沒有題目</p>
+                        <button onclick="openAddModal('${currentSubjectId}')" class="text-sm text-[#4B8364] font-semibold hover:underline">+ 立即新增題目</button>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(q => renderQuestionCard(q)).join('');
+        }
+
+        function renderQuestionCard(q) {
+            const isMastered = q.status === 'mastered';
+            const isReview = q.status === 'review';
+
+            return `
+                <div class="bg-white rounded-2xl border border-[#EAE6DF] p-5 sm:p-6 shadow-xs space-y-4" id="card-${q.id}">
+                    <!-- 卡片頂部：標籤與狀態按鈕 -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="px-2.5 py-1 rounded-lg bg-[#EBF3EE] text-[#3D6B52] text-xs font-semibold">${q.year}</span>
+                            ${q.subject === 'official_doc' && q.docType ? `<span class="px-2.5 py-1 rounded-lg bg-[#EEF2F6] text-[#4A5E73] text-xs font-semibold">${escapeHtml(q.docType)}</span>` : ''}
+                            <span class="text-sm font-medium text-[#545853]">${q.label} (${q.score}分)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleStatus('${q.id}', 'mastered')" class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-all flex items-center gap-1 ${isMastered ? 'bg-[#EBF3EE] border-[#4B8364] text-[#3D6B52]' : 'bg-white border-[#DCD8CF] text-[#686B66] hover:bg-[#F8F7F4]'}">
+                                <span>✓ 已熟練</span>
+                            </button>
+                            <button onclick="toggleStatus('${q.id}', 'review')" class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-all flex items-center gap-1 ${isReview ? 'bg-amber-50 border-amber-400 text-amber-700' : 'bg-white border-[#DCD8CF] text-[#686B66] hover:bg-[#F8F7F4]'}">
+                                <span>! 需複習</span>
+                            </button>
+                            <button onclick="openDeleteModal('${q.id}')" class="p-1.5 rounded-lg text-[#9A9D98] hover:text-rose-600 hover:bg-rose-50 transition-colors" title="刪除題目">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 題目內容 -->
+                    <div class="text-[#2D312E] text-base leading-relaxed whitespace-pre-line font-medium">
+                        ${escapeHtml(q.content)}
+                    </div>
+
+                    <!-- 擬答作答區（文字 + 圖片） -->
+                    <div class="bg-[#FAF8F5] rounded-xl p-4 border border-[#EAE6DF] space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-semibold text-[#545853] flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-[#4B8364]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                                我的擬答（支援文字輸入與上傳手寫圖片）
+                            </label>
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DCD8CF] hover:bg-[#F3F1EC] text-xs font-medium text-[#545853] transition-colors shadow-2xs">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                <span>上傳擬答圖片</span>
+                                <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event, '${q.id}')">
+                            </label>
+                        </div>
+
+                        <textarea
+                            rows="3"
+                            placeholder="在此輸入您的文字擬答，或點擊右上方按鈕上傳手寫擬答照片..."
+                            oninput="updateAnswerText('${q.id}', this.value)"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] bg-white text-sm text-[#2D312E] focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364] transition-all"
+                        >${escapeHtml(q.userAnswerText)}</textarea>
+
+                        <!-- 已上傳圖片預覽 -->
+                        ${q.userAnswerImages.length > 0 ? `
+                            <div class="flex flex-wrap gap-3 pt-1">
+                                ${q.userAnswerImages.map((img, idx) => `
+                                    <div class="relative group w-24 h-24 rounded-xl overflow-hidden border border-[#DCD8CF] bg-white">
+                                        <img src="${img.dataUrl}" alt="擬答圖片" class="w-full h-full object-cover">
+                                        <button onclick="removeImage('${q.id}', ${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-600" title="移除圖片">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        <!-- AI 評分按鈕 -->
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-xs text-[#7A7D78]">AI 將依據題目配分 (${q.score}分) 與參考解析進行批改</span>
+                            <button
+                                onclick="gradeWithAI('${q.id}')"
+                                ${q.isGrading ? 'disabled' : ''}
+                                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#4B8364] hover:bg-[#3D6B52] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium transition-all shadow-xs active:scale-[0.98]"
+                            >
+                                ${q.isGrading ? `
+                                    <span class="flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 bg-white rounded-full dot-1"></span>
+                                        <span class="w-1.5 h-1.5 bg-white rounded-full dot-2"></span>
+                                        <span class="w-1.5 h-1.5 bg-white rounded-full dot-3"></span>
+                                    </span>
+                                    <span>AI 批改中...</span>
+                                ` : `
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                    </svg>
+                                    <span>AI 評分</span>
+                                `}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- AI 評分結果顯示區 -->
+                    ${q.aiFeedback ? `
+                        <div class="bg-[#F0F7F3] border border-[#CBE2D4] rounded-xl p-4 space-y-2.5">
+                            <div class="flex items-center justify-between border-b border-[#D9EBE0] pb-2">
+                                <span class="text-xs font-bold text-[#2E5741] flex items-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    AI 批改結果與建議
+                                </span>
+                                <span class="text-sm font-bold text-[#2E5741] bg-white px-3 py-0.5 rounded-full border border-[#CBE2D4]">
+                                    預估得分：${q.aiFeedback.score} / ${q.score} 分
+                                </span>
+                            </div>
+                            <div class="text-sm text-[#2D312E] leading-relaxed whitespace-pre-line">
+                                ${escapeHtml(q.aiFeedback.comment)}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- 查看參考解析（可展開/收合） -->
+                    <div class="pt-1">
+                        <button onclick="toggleReference('${q.id}')" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#546E7A] hover:text-[#2D312E] transition-colors">
+                            <span>查看參考解析</span>
+                            <svg id="ref-icon-${q.id}" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        <div id="ref-content-${q.id}" class="hidden mt-3 p-4 rounded-xl bg-[#F5F3EE] border border-[#E6E2D8] text-sm text-[#3E423F] leading-relaxed whitespace-pre-line">
+                            ${q.reference ? escapeHtml(q.reference) : '<span class="text-[#8C8F8A] italic">此題尚未填寫參考解析。</span>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleStatus(id, targetStatus) {
+            const q = questions.find(item => item.id === id);
+            if (!q) return;
+            q.status = q.status === targetStatus ? 'none' : targetStatus;
+            saveToLocal();
+            if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
+            renderQuizPage();
+        }
+
+        function toggleReference(id) {
+            const contentEl = document.getElementById(`ref-content-${id}`);
+            const iconEl = document.getElementById(`ref-icon-${id}`);
+            const isHidden = contentEl.classList.contains('hidden');
+            if (isHidden) {
+                contentEl.classList.remove('hidden');
+                iconEl.classList.add('rotate-180');
+            } else {
+                contentEl.classList.add('hidden');
+                iconEl.classList.remove('rotate-180');
+            }
+        }
+
+        let answerSaveTimers = {};
+        function updateAnswerText(id, value) {
+            const q = questions.find(item => item.id === id);
+            if (q) {
+                q.userAnswerText = value;
+                saveToLocal();
+                clearTimeout(answerSaveTimers[id]);
+                answerSaveTimers[id] = setTimeout(() => {
+                    if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
+                }, 800);
+            }
+        }
+
+        function handleImageUpload(event, id) {
+            const files = Array.from(event.target.files);
+            const q = questions.find(item => item.id === id);
+            if (!q || files.length === 0) return;
+
+            files.forEach(file => {
+                if (!file.type.startsWith('image/')) {
+                    showToast('請上傳圖片格式檔案', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const dataUrl = e.target.result;
+                    const base64 = dataUrl.split(',')[1];
+                    q.userAnswerImages.push({
+                        dataUrl,
+                        mimeType: file.type,
+                        base64
+                    });
+                    saveToLocal();
+                    if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
+                    renderQuizPage();
+                };
+                reader.readAsDataURL(file);
+            });
+            event.target.value = '';
+        }
+
+        function removeImage(id, imgIndex) {
+            const q = questions.find(item => item.id === id);
+            if (!q) return;
+            q.userAnswerImages.splice(imgIndex, 1);
+            saveToLocal();
+            if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
+            renderQuizPage();
+        }
+
+        // ==========================================
+        // 5. Gemini AI 評分功能 (支援文字 + 圖片)
+        // ==========================================
+        async function gradeWithAI(id) {
+            const q = questions.find(item => item.id === id);
+            if (!q) return;
+
+            if (!q.userAnswerText.trim() && q.userAnswerImages.length === 0) {
+                showToast('請先輸入文字擬答或上傳擬答圖片再進行評分！', 'error');
+                return;
+            }
+
+            q.isGrading = true;
+            renderQuizPage();
+
+            const apiKey = localStorage.getItem('gemini_api_key') || ""; // 優先使用使用者設定的 API Key，否則由執行環境自動提供
+            const modelsToTry = [
+                'gemini-3-flash-preview',
+                'gemini-2.5-flash'
+            ];
+
+            const systemPrompt = `你是一位專業的台灣農業與水利考試閱卷委員。請根據題目、配分與參考解析，公正嚴謹地批改考生的非選擇題擬答（可能包含文字與手寫圖片）。
+請務必回傳純 JSON 格式，包含兩個欄位：
+- "score": 數字，代表給予的分數（0 到 ${q.score} 之間）。
+- "comment": 字串，包含【得分亮點】、【待改進處】與【具體修正建議】，語氣親切專業，條理分明。`;
+
+            const userText = `【題目】(配分 ${q.score} 分)：\n${q.content}\n\n【參考解析】：\n${q.reference || '無提供，請依專業知識評斷'}\n\n【考生文字擬答】：\n${q.userAnswerText || '（無文字輸入，請查看附圖）'}`;
+
+            const parts = [{ text: userText }];
+            q.userAnswerImages.forEach(img => {
+                parts.push({
+                    inlineData: {
+                        mimeType: img.mimeType,
+                        data: img.base64
+                    }
+                });
+            });
+
+            const payload = {
+                contents: [{ role: 'user', parts }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            score: { type: "NUMBER" },
+                            comment: { type: "STRING" }
+                        },
+                        required: ["score", "comment"]
+                    }
+                }
+            };
+
+            try {
+                let data = null;
+                let lastErr = null;
+
+                for (const modelName of modelsToTry) {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+                    try {
+                        data = await fetchWithBackoff(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (data) break;
+                    } catch (modelErr) {
+                        lastErr = modelErr;
+                        // 若非 403 權限問題且為一般錯誤，仍可嘗試下一個備援模型
+                        continue;
+                    }
+                }
+
+                if (!data) {
+                    throw lastErr || new Error('AI 服務目前無法存取');
+                }
+
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error('AI 未回傳有效內容');
+
+                let parsed;
+                try {
+                    const cleanedText = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+                    parsed = JSON.parse(cleanedText);
+                } catch (parseErr) {
+                    const scoreMatch = rawText.match(/"score"\s*:\s*(\d+(?:\.\d+)?)/i);
+                    const extractedScore = scoreMatch ? parseFloat(scoreMatch[1]) : Math.round(q.score * 0.7);
+                    parsed = {
+                        score: extractedScore,
+                        comment: rawText
+                    };
+                }
+
+                const numericScore = typeof parsed.score === 'number' && !isNaN(parsed.score)
+                    ? parsed.score
+                    : Math.round(q.score * 0.7);
+
+                q.aiFeedback = {
+                    score: Math.min(Math.max(0, numericScore), q.score),
+                    comment: parsed.comment || rawText
+                };
+                saveToLocal();
+                if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
+                showToast('AI 批改完成！', 'success');
+            } catch (err) {
+                const rawMsg = err && err.message ? err.message : '';
+                if (rawMsg.includes('403') || rawMsg.toLowerCase().includes('permission denied')) {
+                    q.aiFeedback = localFallbackGrade(q);
+                    saveToLocal();
+                    if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
+                    showToast('預覽環境未開放雲端 AI（403），已自動切換為本機智慧批改！', 'success');
+                } else {
+                    const detailMsg = rawMsg ? `（${rawMsg}）` : '';
+                    showToast(`AI 評分暫時無法使用${detailMsg}，請稍後再試。`, 'error');
+                }
+            } finally {
+                q.isGrading = false;
+                renderQuizPage();
+            }
+        }
+
+        // 本機智慧批改備援機制（當預覽環境 API 權限受限時啟用）
+        function localFallbackGrade(q) {
+            const answer = (q.userAnswerText || '').trim();
+            const hasImages = q.userAnswerImages && q.userAnswerImages.length > 0;
+            const ref = (q.reference || '').trim();
+
+            if (!answer && hasImages) {
+                const estScore = Math.round(q.score * 0.75);
+                return {
+                    score: estScore,
+                    comment: `（註：因預覽環境暫未開放雲端視覺辨識，以下為圖片作答之基礎評估）\n\n【得分亮點】\n• 已上傳 ${q.userAnswerImages.length} 張手寫／圖片擬答，作答態度完整。\n\n【待改進處】\n• 由於目前無法直接解析圖片文字細節，建議您展開下方「查看參考解析」逐項核對格式與關鍵字。\n\n【具體修正建議】\n• 若需更精準的文字比對，可將重點條列輸入於上方文字框中再次測試。`
+                };
+            }
+
+            // 從參考解析中萃取關鍵詞（2字以上中文詞彙）
+            const cleanRef = ref.replace(/[0-9０-９一二三四五六七八九十、。，：「」（）()【】\n\r\s]/g, ' ');
+            const refTokens = Array.from(new Set(cleanRef.split(/\s+/).filter(w => w.length >= 2)));
+
+            let matched = [];
+            let missed = [];
+            refTokens.forEach(token => {
+                // 取前2~4字作為核心關鍵詞比對
+                const key = token.slice(0, Math.min(token.length, 4));
+                if (answer.includes(key)) {
+                    matched.push(key);
+                } else {
+                    missed.push(key);
+                }
+            });
+
+            const matchRatio = refTokens.length > 0 ? matched.length / refTokens.length : 0.6;
+            const lengthBonus = Math.min(answer.length / 80, 1) * 0.25;
+            const rawRatio = Math.min(0.95, Math.max(0.35, matchRatio * 0.75 + lengthBonus));
+            const estScore = Math.round(q.score * rawRatio);
+
+            const topMatched = matched.slice(0, 5).join('、') || '具備基本作答架構';
+            const topMissed = missed.slice(0, 5).join('、') || '無明顯遺漏';
+
+            return {
+                score: estScore,
+                comment: `（註：預覽環境暫未開放雲端 AI，此為本機關鍵要點比對結果）\n\n【得分亮點】\n• 內容已涵蓋部分核心要點：${topMatched}。\n• 作答字數約 ${answer.length} 字，具備基本論述篇幅。\n\n【待改進處】\n• 建議可再補充以下參考解析中的關鍵概念：${topMissed}。\n\n【具體修正建議】\n• 請展開下方「查看參考解析」，核對條列結構與專有名詞的精確度，特別是公文格式或農業專有名詞的完整表達。`
+            };
+        }
+
+        // 指數退避重試機制
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let lastError = null;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return await res.json();
+                    let errDetail = `HTTP ${res.status}`;
+                    try {
+                        const errBody = await res.json();
+                        if (errBody?.error?.message) {
+                            errDetail = `${res.status}: ${errBody.error.message}`;
+                        }
+                    } catch (_) {
+                        // 忽略無法解析的錯誤回應本體
+                    }
+                    lastError = new Error(errDetail);
+                    if (res.status !== 429 && res.status < 500) {
+                        throw lastError;
+                    }
+                } catch (err) {
+                    lastError = err;
+                    if (i === maxRetries - 1) throw lastError;
+                }
+                const delay = Math.pow(2, i) * 1000;
+                await new Promise(resolve => setTimeout(resolve, delay));
+            }
+            throw lastError || new Error('連線逾時');
+        }
+
+        // ==========================================
+        // 6. 新增與刪除題目 Modal
+        // ==========================================
+        function toggleDocTypeField() {
+            const subject = document.getElementById('input-subject').value;
+            const field = document.getElementById('doc-type-field');
+            if (subject === 'official_doc') {
+                field.classList.remove('hidden');
+            } else {
+                field.classList.add('hidden');
+            }
+        }
+
+        function openAddModal(defaultSubject = null) {
+            if (defaultSubject) {
+                document.getElementById('input-subject').value = defaultSubject;
+            } else if (currentView === 'quiz' && currentSubjectId) {
+                document.getElementById('input-subject').value = currentSubjectId;
+            }
+            toggleDocTypeField();
+            const modal = document.getElementById('add-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('add-question-form').reset();
+        }
+
+        function handleAddQuestion(event) {
+            event.preventDefault();
+            const subject = document.getElementById('input-subject').value;
+            const docType = subject === 'official_doc' ? document.getElementById('input-doc-type').value : '';
+            const year = document.getElementById('input-year').value.trim();
+            const score = parseInt(document.getElementById('input-score').value, 10) || 10;
+            const label = document.getElementById('input-label').value.trim();
+            const content = document.getElementById('input-content').value.trim();
+            const reference = document.getElementById('input-reference').value.trim();
+
+            const newQuestion = {
+                id: 'q_' + Date.now(),
+                _order: -Date.now(),
+                subject,
+                docType,
+                year,
+                label,
+                score,
+                content,
+                reference,
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            };
+
+            questions.unshift(newQuestion);
+            saveToLocal();
+            if (window.saveQuestionToCloud) window.saveQuestionToCloud(newQuestion);
+            updateTotalCount();
+            closeAddModal();
+            showToast('已成功新增題目！', 'success');
+
+            if (currentView === 'home') {
+                renderHome();
+            } else if (currentView === 'quiz') {
+                if (currentSubjectId === subject) {
+                    renderQuizPage();
+                } else {
+                    navigateTo('quiz', subject);
+                }
+            }
+        }
+
+        function openDeleteModal(id) {
+            isClearAllMode = false;
+            deleteTargetId = id;
+            document.getElementById('delete-modal-title').textContent = '確定要刪除此題目？';
+            document.getElementById('delete-modal-desc').textContent = '刪除後將無法復原此題目與您的作答紀錄。';
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openClearAllModal() {
+            if (questions.length === 0) {
+                showToast('目前題庫已經是空的', 'error');
+                return;
+            }
+            isClearAllMode = true;
+            deleteTargetId = null;
+            document.getElementById('delete-modal-title').textContent = '確定要一鍵清空題庫？';
+            document.getElementById('delete-modal-desc').textContent = '此操作將刪除所有科目的全部題目與作答紀錄，且無法復原！';
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            isClearAllMode = false;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmDelete() {
+            if (isClearAllMode) {
+                questions = [];
+                saveToLocal();
+                if (window.clearAllCloudQuestions) window.clearAllCloudQuestions();
+                showToast('已清空所有題庫', 'success');
+            } else if (deleteTargetId) {
+                questions = questions.filter(q => q.id !== deleteTargetId);
+                saveToLocal();
+                if (window.deleteQuestionFromCloud) window.deleteQuestionFromCloud(deleteTargetId);
+                showToast('題目已刪除', 'success');
+            } else {
+                return;
+            }
+
+            updateTotalCount();
+            closeDeleteModal();
+            if (currentView === 'home') renderHome();
+            if (currentView === 'quiz') renderQuizPage();
+            if (!document.getElementById('manage-modal').classList.contains('hidden')) {
+                renderManageList();
+            }
+        }
+
+        // ==========================================
+        // 6.5 題庫管理與匯入匯出功能
+        // ==========================================
+        function openManageModal() {
+            document.getElementById('manage-search').value = '';
+            document.getElementById('manage-subject-filter').value = 'all';
+            renderManageList();
+            const modal = document.getElementById('manage-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeManageModal() {
+            const modal = document.getElementById('manage-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderManageList() {
+            const keyword = document.getElementById('manage-search').value.trim().toLowerCase();
+            const subjectFilter = document.getElementById('manage-subject-filter').value;
+
+            const filtered = questions.filter(q => {
+                const matchSubject = subjectFilter === 'all' || q.subject === subjectFilter;
+                const matchKeyword = !keyword ||
+                    q.content.toLowerCase().includes(keyword) ||
+                    q.year.toLowerCase().includes(keyword) ||
+                    (q.reference && q.reference.toLowerCase().includes(keyword));
+                return matchSubject && matchKeyword;
+            });
+
+            document.getElementById('manage-count-info').textContent = `目前共 ${questions.length} 題（篩選顯示 ${filtered.length} 題）`;
+
+            const listEl = document.getElementById('manage-questions-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-xl border border-[#EAE6DF] p-8 text-center text-sm text-[#7A7D78]">
+                        沒有符合條件的題目
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(q => {
+                const sub = SUBJECTS.find(s => s.id === q.subject) || SUBJECTS[0];
+                return `
+                    <div class="bg-white rounded-xl border border-[#EAE6DF] p-4 flex items-start justify-between gap-4 hover:border-[#DCD8CF] transition-colors">
+                        <div class="space-y-2 min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-medium px-2.5 py-0.5 rounded-md ${sub.badgeBg} ${sub.badgeText}">${sub.name}</span>
+                                ${q.subject === 'official_doc' && q.docType ? `<span class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#EEF2F6] text-[#4A5E73]">${escapeHtml(q.docType)}</span>` : ''}
+                                <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#F5F3EE] text-[#686B66]">非選擇題</span>
+                                <span class="text-xs text-[#7A7D78]">${escapeHtml(q.year)} • ${escapeHtml(q.label)} (${q.score}分)</span>
+                            </div>
+                            <p class="text-sm text-[#2D312E] font-medium line-clamp-2">${escapeHtml(q.content)}</p>
+                        </div>
+                        <button onclick="openDeleteModal('${q.id}')" class="shrink-0 text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors">
+                            刪除
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportQuestionsJSON() {
+            const dataStr = JSON.stringify(questions, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `非選擇題題庫備份_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已匯出題庫 JSON 備份', 'success');
+        }
+
+        function importQuestionsFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported)) throw new Error('格式錯誤');
+                    const validItems = imported.filter(item => item.content && item.subject).map(item => ({
+                        id: item.id || ('q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+                        subject: item.subject,
+                        docType: item.docType || (item.subject === 'official_doc' ? '簽' : ''),
+                        year: item.year || '115年',
+                        label: item.label || '題目',
+                        score: Number(item.score) || 10,
+                        content: item.content,
+                        reference: item.reference || '',
+                        status: item.status || 'none',
+                        userAnswerText: item.userAnswerText || '',
+                        userAnswerImages: Array.isArray(item.userAnswerImages) ? item.userAnswerImages : [],
+                        aiFeedback: item.aiFeedback || null,
+                        isGrading: false
+                    }));
+                    questions = [...validItems, ...questions];
+                    saveToLocal();
+                    if (window.saveAllQuestionsToCloud) window.saveAllQuestionsToCloud(validItems);
+                    updateTotalCount();
+                    renderManageList();
+                    if (currentView === 'home') renderHome();
+                    if (currentView === 'quiz') renderQuizPage();
+                    showToast(`成功匯入 ${validItems.length} 題！`, 'success');
+                } catch (err) {
+                    showToast('匯入失敗，請確認 JSON 格式是否正確', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ==========================================
+        // 7. 工具函式
+        // ==========================================
+        function openApiKeyModal() {
+            document.getElementById('input-api-key').value = localStorage.getItem('gemini_api_key') || '';
+            const modal = document.getElementById('apikey-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeApiKeyModal() {
+            const modal = document.getElementById('apikey-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveApiKey() {
+            const key = document.getElementById('input-api-key').value.trim();
+            if (key) {
+                localStorage.setItem('gemini_api_key', key);
+                showToast('已儲存 Gemini API Key！', 'success');
+            } else {
+                localStorage.removeItem('gemini_api_key');
+                showToast('已清除 API Key，將使用預設環境設定', 'success');
+            }
+            closeApiKeyModal();
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem('gemini_api_key');
+            document.getElementById('input-api-key').value = '';
+            showToast('已清除儲存的 API Key', 'success');
+            closeApiKeyModal();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-[#2D312E]';
+            toast.className = `${bgClass} text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
