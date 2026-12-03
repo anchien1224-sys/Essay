@@ -2263,12 +2263,15 @@
             };
         }
 
-        // 指數退避重試機制
-        async function fetchWithBackoff(url, options, maxRetries = 3) {
+        // 指數退避重試機制（含 20 秒逾時保護與非暫時性錯誤快速失敗）
+        async function fetchWithBackoff(url, options, maxRetries = 2) {
             let lastError = null;
             for (let i = 0; i < maxRetries; i++) {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 20000);
                 try {
-                    const res = await fetch(url, options);
+                    const res = await fetch(url, { ...options, signal: controller.signal });
+                    clearTimeout(timeoutId);
                     if (res.ok) return await res.json();
                     let errDetail = `HTTP ${res.status}`;
                     try {
@@ -2279,13 +2282,13 @@
                     } catch (_) {
                         // 忽略無法解析的錯誤回應本體
                     }
-                    lastError = new Error(errDetail);
-                    if (res.status !== 429 && res.status < 500) {
-                        throw lastError;
-                    }
+                    const httpErr = new Error(errDetail);
+                    httpErr.noRetry = (res.status !== 429 && res.status < 500);
+                    throw httpErr;
                 } catch (err) {
-                    lastError = err;
-                    if (i === maxRetries - 1) throw lastError;
+                    clearTimeout(timeoutId);
+                    lastError = err.name === 'AbortError' ? new Error('連線逾時（超過 20 秒）') : err;
+                    if (err.noRetry || i === maxRetries - 1) throw lastError;
                 }
                 const delay = Math.pow(2, i) * 1000;
                 await new Promise(resolve => setTimeout(resolve, delay));
