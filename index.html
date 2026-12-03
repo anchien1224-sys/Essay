@@ -1072,31 +1072,6 @@
             }
         };
 
-        async function loadRemoteQuestions() {
-            try {
-                const res = await fetch(`./questions.json?t=${Date.now()}`, { cache: 'no-store' });
-                if (!res.ok) return;
-                const remoteList = await res.json();
-                if (!Array.isArray(remoteList) || remoteList.length === 0) return;
-
-                const localMap = new Map(questions.map(q => [q.id, q]));
-                questions = remoteList.map(rq => {
-                    const localQ = localMap.get(rq.id);
-                    return {
-                        ...rq,
-                        status: localQ ? localQ.status : (rq.status || 'none'),
-                        userAnswerText: localQ ? localQ.userAnswerText : (rq.userAnswerText || ''),
-                        userAnswerImages: localQ && Array.isArray(localQ.userAnswerImages) ? localQ.userAnswerImages : (Array.isArray(rq.userAnswerImages) ? rq.userAnswerImages : []),
-                        aiFeedback: localQ ? localQ.aiFeedback : (rq.aiFeedback || null),
-                        isGrading: false
-                    };
-                });
-                saveToLocal();
-            } catch (err) {
-                // 若無 questions.json 或於本機預覽環境執行時，維持現有題庫
-            }
-        }
-
         window.onload = async () => {
             if (!isAdmin) {
                 const manageBtn = document.getElementById('btn-manage-questions');
@@ -1109,57 +1084,78 @@
                 }
                 if (addBtn) addBtn.classList.add('hidden');
             }
+            try {
+                history.replaceState({ view: 'home', subjectId: null }, '');
+            } catch (e) {}
             await loadFromLocal();
             await loadRemoteQuestions();
-            try {
-                history.replaceState({ view: 'home' }, '');
-            } catch (err) {
-                console.warn('History replaceState skipped:', err);
-            }
-            renderHome();
             updateTotalCount();
+            renderHome();
             if (window.initCloudStorage) {
                 window.initCloudStorage();
             }
         };
 
-        window.addEventListener('popstate', (e) => {
-            if (e.state && e.state.view === 'quiz' && e.state.subjectId) {
-                navigateTo('quiz', e.state.subjectId, true);
-            } else {
-                navigateTo('home', null, true);
+        async function loadRemoteQuestions() {
+            try {
+                const res = await fetch('./questions.json?t=' + Date.now());
+                if (!res.ok) return;
+                const remoteList = await res.json();
+                if (!Array.isArray(remoteList) || remoteList.length === 0) return;
+
+                const localMap = new Map(questions.map(q => [q.id, q]));
+                questions = remoteList.map(rq => {
+                    const lq = localMap.get(rq.id);
+                    return {
+                        ...rq,
+                        status: lq ? lq.status : (rq.status || 'none'),
+                        userAnswerText: lq ? lq.userAnswerText : (rq.userAnswerText || ''),
+                        userAnswerImages: lq ? lq.userAnswerImages : (rq.userAnswerImages || []),
+                        aiFeedback: lq ? lq.aiFeedback : (rq.aiFeedback || null),
+                        isGrading: false
+                    };
+                });
+                saveToLocal();
+            } catch (err) {
+                // 若無 questions.json 則維持預設或本機題庫
             }
-        });
-        function navigateTo(view, subjectId = null, skipPush = false) {
+        }
+
+        function navigateTo(view, subjectId = null, pushHistory = true) {
             currentView = view;
             if (view === 'home') {
-                if (!skipPush) {
-                    try {
-                        history.pushState({ view: 'home' }, '');
-                    } catch (err) {
-                        console.warn('History pushState skipped:', err);
-                    }
-                }
                 document.getElementById('view-home').classList.remove('hidden');
                 document.getElementById('view-quiz').classList.add('hidden');
                 renderHome();
-            } else if (view === 'quiz' && subjectId) {
-                if (!skipPush) {
+                if (pushHistory) {
                     try {
-                        history.pushState({ view: 'quiz', subjectId }, '');
-                    } catch (err) {
-                        console.warn('History pushState skipped:', err);
-                    }
+                        history.pushState({ view: 'home', subjectId: null }, '');
+                    } catch (e) {}
                 }
+            } else if (view === 'quiz' && subjectId) {
                 currentSubjectId = subjectId;
                 currentFilter = 'all';
                 currentDocTypeFilter = 'all';
                 document.getElementById('view-home').classList.add('hidden');
                 document.getElementById('view-quiz').classList.remove('hidden');
                 renderQuizPage();
+                if (pushHistory) {
+                    try {
+                        history.pushState({ view: 'quiz', subjectId }, '');
+                    } catch (e) {}
+                }
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+
+        window.addEventListener('popstate', (event) => {
+            const state = event.state;
+            if (state && state.view === 'quiz' && state.subjectId) {
+                navigateTo('quiz', state.subjectId, false);
+            } else {
+                navigateTo('home', null, false);
+            }
+        });
 
         function updateTotalCount() {
             document.getElementById('total-questions-count').textContent = questions.length;
