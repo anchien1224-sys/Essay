@@ -70,11 +70,11 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
                 </button>
-                <button onclick="openManageModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#545853] text-xs sm:text-sm font-medium transition-colors shadow-2xs active:scale-[0.98]" title="點擊開啟題庫管理">
+                <button id="btn-manage-questions" onclick="openManageModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#545853] text-xs sm:text-sm font-medium transition-colors shadow-2xs active:scale-[0.98]" title="點擊開啟題庫管理">
                     <span class="w-2 h-2 rounded-full bg-[#4B8364]"></span>
                     <span>目前題庫總題數：<strong id="total-questions-count" class="text-[#2D312E]">0</strong> 題</span>
                 </button>
-                <button onclick="openAddModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#546E7A] hover:bg-[#455A64] text-white text-sm font-medium transition-colors shadow-sm active:scale-[0.98]">
+                <button id="btn-add-question" onclick="openAddModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#546E7A] hover:bg-[#455A64] text-white text-sm font-medium transition-colors shadow-sm active:scale-[0.98]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
                     </svg>
@@ -959,6 +959,7 @@
         let currentDocTypeFilter = 'all';
         let deleteTargetId = null;
         let isClearAllMode = false;
+        const isAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
 
         // ==========================================
         // 2. 初始化與畫面導航
@@ -1072,13 +1073,50 @@
         };
 
         window.onload = async () => {
+            if (!isAdmin) {
+                const manageBtn = document.getElementById('btn-manage-questions');
+                const addBtn = document.getElementById('btn-add-question');
+                if (manageBtn) {
+                    manageBtn.removeAttribute('onclick');
+                    manageBtn.removeAttribute('title');
+                    manageBtn.classList.remove('hover:bg-[#F5F3EE]', 'active:scale-[0.98]');
+                    manageBtn.classList.add('cursor-default');
+                }
+                if (addBtn) addBtn.classList.add('hidden');
+            }
             await loadFromLocal();
+            await loadRemoteQuestions();
             renderHome();
             updateTotalCount();
             if (window.initCloudStorage) {
                 window.initCloudStorage();
             }
         };
+
+        async function loadRemoteQuestions() {
+            try {
+                const res = await fetch('./questions.json?t=' + Date.now());
+                if (!res.ok) return;
+                const remoteList = await res.json();
+                if (!Array.isArray(remoteList) || remoteList.length === 0) return;
+
+                const localMap = new Map(questions.map(q => [q.id, q]));
+                questions = remoteList.map(rq => {
+                    const lq = localMap.get(rq.id);
+                    return {
+                        ...rq,
+                        status: lq ? lq.status : 'none',
+                        userAnswerText: lq ? lq.userAnswerText : '',
+                        userAnswerImages: lq && Array.isArray(lq.userAnswerImages) ? lq.userAnswerImages : [],
+                        aiFeedback: lq ? lq.aiFeedback : null,
+                        isGrading: false
+                    };
+                });
+                saveToLocal();
+            } catch (err) {
+                // 若無 questions.json 則維持預設或本機題庫
+            }
+        }
 
         function navigateTo(view, subjectId = null) {
             currentView = view;
@@ -1256,7 +1294,7 @@
                             </svg>
                         </div>
                         <p class="text-[#545853] font-medium">目前此分類沒有題目</p>
-                        <button onclick="openAddModal('${currentSubjectId}')" class="text-sm text-[#4B8364] font-semibold hover:underline">+ 立即新增題目</button>
+                        ${isAdmin ? `<button onclick="openAddModal('${currentSubjectId}')" class="text-sm text-[#4B8364] font-semibold hover:underline">+ 立即新增題目</button>` : ''}
                     </div>
                 `;
                 return;
@@ -1285,11 +1323,11 @@
                             <button onclick="toggleStatus('${q.id}', 'review')" class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-all flex items-center gap-1 ${isReview ? 'bg-amber-50 border-amber-400 text-amber-700' : 'bg-white border-[#DCD8CF] text-[#686B66] hover:bg-[#F8F7F4]'}">
                                 <span>! 需複習</span>
                             </button>
-                            <button onclick="openDeleteModal('${q.id}')" class="p-1.5 rounded-lg text-[#9A9D98] hover:text-rose-600 hover:bg-rose-50 transition-colors" title="刪除題目">
+                            ${isAdmin ? `<button onclick="openDeleteModal('${q.id}')" class="p-1.5 rounded-lg text-[#9A9D98] hover:text-rose-600 hover:bg-rose-50 transition-colors" title="刪除題目">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                 </svg>
-                            </button>
+                            </button>` : ''}
                         </div>
                     </div>
 
@@ -1866,15 +1904,30 @@
         }
 
         function exportQuestionsJSON() {
-            const dataStr = JSON.stringify(questions, null, 2);
+            const cleanQuestions = questions.map(q => ({
+                id: q.id,
+                subject: q.subject,
+                docType: q.docType || '',
+                year: q.year,
+                label: q.label,
+                score: q.score,
+                content: q.content,
+                reference: q.reference || '',
+                status: 'none',
+                userAnswerText: '',
+                userAnswerImages: [],
+                aiFeedback: null,
+                isGrading: false
+            }));
+            const dataStr = JSON.stringify(cleanQuestions, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `非選擇題題庫備份_${new Date().toISOString().slice(0, 10)}.json`;
+            a.download = 'questions.json';
             a.click();
             URL.revokeObjectURL(url);
-            showToast('已匯出題庫 JSON 備份', 'success');
+            showToast('已匯出 questions.json（可直接上傳至 GitHub 同步）', 'success');
         }
 
         function importQuestionsFile(event) {
