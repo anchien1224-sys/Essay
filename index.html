@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>非選擇題線上刷題系統</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="線上刷題">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -64,6 +69,22 @@
 
             <!-- 右側狀態與按鈕 -->
             <div class="flex items-center gap-2 sm:gap-3">
+                <div id="auth-section" class="flex items-center gap-2">
+                    <button id="btn-google-login" onclick="window.loginWithGoogle && window.loginWithGoogle()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#2D312E] text-xs sm:text-sm font-medium transition-colors shadow-2xs active:scale-[0.98]" title="登入 Google 帳號以跨裝置同步進度">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                        <span class="hidden sm:inline">登入同步</span>
+                    </button>
+                    <div id="user-profile-badge" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-[#DCD8CF] shadow-2xs">
+                        <img id="user-avatar" src="" alt="頭像" class="w-6 h-6 rounded-full object-cover hidden">
+                        <span id="user-name" class="text-xs font-medium text-[#2D312E] max-w-[80px] truncate hidden sm:inline"></span>
+                        <button onclick="window.logoutGoogle && window.logoutGoogle()" class="text-xs text-[#7A7D78] hover:text-rose-600 font-medium pl-1 border-l border-[#EAE6DF]" title="登出">登出</button>
+                    </div>
+                </div>
                 <button onclick="openApiKeyModal()" class="p-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#545853] transition-colors shadow-2xs active:scale-[0.98]" title="設定 Gemini API Key">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
@@ -308,58 +329,166 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCBBx32h9-W_IZrSxYBbD0pdjeEpdkoB84",
+            authDomain: "tanjiii0620.firebaseapp.com",
+            projectId: "tanjiii0620",
+            storageBucket: "tanjiii0620.firebasestorage.app",
+            messagingSenderId: "214615817093",
+            appId: "1:214615817093:web:cb13472acfc47eadb322ec"
+        };
 
         let db = null;
         let auth = null;
         let currentUser = null;
         let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const isPreviewEnv = typeof __firebase_config !== 'undefined';
+
+        function getUserQuestionsCollection(uid) {
+            if (isPreviewEnv) {
+                return collection(db, 'artifacts', appId, 'users', uid, 'questions');
+            }
+            return collection(db, 'users', uid, 'questions');
+        }
+
+        function getUserQuestionDoc(uid, qId) {
+            if (isPreviewEnv) {
+                return doc(db, 'artifacts', appId, 'users', uid, 'questions', qId);
+            }
+            return doc(db, 'users', uid, 'questions', qId);
+        }
+
+        function updateAuthUI(user) {
+            const loginBtn = document.getElementById('btn-google-login');
+            const profileBadge = document.getElementById('user-profile-badge');
+            const avatarEl = document.getElementById('user-avatar');
+            const nameEl = document.getElementById('user-name');
+            if (!loginBtn || !profileBadge) return;
+
+            if (user && !user.isAnonymous) {
+                loginBtn.classList.add('hidden');
+                profileBadge.classList.remove('hidden');
+                profileBadge.classList.add('flex');
+                if (user.photoURL) {
+                    avatarEl.src = user.photoURL;
+                    avatarEl.classList.remove('hidden');
+                } else {
+                    avatarEl.classList.add('hidden');
+                }
+                nameEl.textContent = user.displayName || user.email || '已登入';
+            } else {
+                loginBtn.classList.remove('hidden');
+                profileBadge.classList.add('hidden');
+                profileBadge.classList.remove('flex');
+            }
+        }
+
+        async function syncFromCloud(user) {
+            if (!user || !db) return;
+            try {
+                const colRef = getUserQuestionsCollection(user.uid);
+                const snapshot = await getDocs(colRef);
+
+                if (snapshot.empty) {
+                    await window.saveAllQuestionsToCloud(window.getQuestionsRef());
+                } else {
+                    const cloudMap = new Map();
+                    snapshot.forEach(docSnap => {
+                        const data = docSnap.data();
+                        data.isGrading = false;
+                        cloudMap.set(data.id, data);
+                    });
+
+                    const currentList = window.getQuestionsRef();
+                    const merged = currentList.map(localQ => {
+                        const cloudQ = cloudMap.get(localQ.id);
+                        if (cloudQ) {
+                            return {
+                                ...localQ,
+                                status: cloudQ.status || localQ.status || 'none',
+                                userAnswerText: cloudQ.userAnswerText ?? localQ.userAnswerText ?? '',
+                                userAnswerImages: Array.isArray(cloudQ.userAnswerImages) ? cloudQ.userAnswerImages : (localQ.userAnswerImages || []),
+                                aiFeedback: cloudQ.aiFeedback ?? localQ.aiFeedback ?? null,
+                                isGrading: false
+                            };
+                        }
+                        return localQ;
+                    });
+                    window.setQuestionsFromCloud(merged);
+                }
+            } catch (err) {
+                console.warn('從雲端同步資料失敗:', err);
+            }
+        }
 
         window.initCloudStorage = async function() {
             try {
-                if (typeof __firebase_config === 'undefined') return;
-                const firebaseConfig = JSON.parse(__firebase_config);
+                const firebaseConfig = isPreviewEnv ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG;
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 auth = getAuth(app);
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
+                if (isPreviewEnv) {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+                    if (currentUser) await syncFromCloud(currentUser);
+                    return;
                 }
 
-                if (!currentUser) return;
-
-                const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'questions');
-                const snapshot = await getDocs(colRef);
-
-                if (snapshot.empty) {
-                    // 初次使用：將預設題庫同步至雲端
-                    await window.saveAllQuestionsToCloud(window.getQuestionsRef());
-                } else {
-                    const cloudQuestions = [];
-                    snapshot.forEach(docSnap => {
-                        const data = docSnap.data();
-                        data.isGrading = false;
-                        cloudQuestions.push(data);
-                    });
-                    // 依建立或預設順序排列
-                    cloudQuestions.sort((a, b) => (a._order ?? 0) - (b._order ?? 0));
-                    window.setQuestionsFromCloud(cloudQuestions);
-                }
+                onAuthStateChanged(auth, async (user) => {
+                    currentUser = user;
+                    updateAuthUI(user);
+                    if (user) {
+                        await syncFromCloud(user);
+                    }
+                });
             } catch (err) {
                 console.warn('雲端儲存初始化略過或失敗:', err);
+            }
+        };
+
+        window.loginWithGoogle = async function() {
+            if (!auth) {
+                showToast('雲端服務尚未就緒，請稍後再試', 'error');
+                return;
+            }
+            try {
+                const provider = new GoogleAuthProvider();
+                const result = await signInWithPopup(auth, provider);
+                currentUser = result.user;
+                updateAuthUI(currentUser);
+                await syncFromCloud(currentUser);
+                showToast(`歡迎 ${currentUser.displayName || ''}，已開啟雲端同步！`, 'success');
+            } catch (err) {
+                console.warn('Google 登入失敗:', err);
+                showToast('Google 登入取消或失敗，請確認網域已加入授權', 'error');
+            }
+        };
+
+        window.logoutGoogle = async function() {
+            if (!auth) return;
+            try {
+                await signOut(auth);
+                currentUser = null;
+                updateAuthUI(null);
+                showToast('已登出 Google 帳號', 'success');
+            } catch (err) {
+                console.warn('登出失敗:', err);
             }
         };
 
         window.saveQuestionToCloud = async function(q) {
             if (!currentUser || !db || !q || !q.id) return;
             try {
-                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'questions', q.id);
+                const docRef = getUserQuestionDoc(currentUser.uid, q.id);
                 const payload = { ...q, isGrading: false };
                 await setDoc(docRef, payload);
             } catch (err) {
@@ -383,7 +512,7 @@
         window.deleteQuestionFromCloud = async function(id) {
             if (!currentUser || !db || !id) return;
             try {
-                const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'questions', id);
+                const docRef = getUserQuestionDoc(currentUser.uid, id);
                 await deleteDoc(docRef);
             } catch (err) {
                 console.warn('從雲端刪除題目失敗:', err);
@@ -393,7 +522,7 @@
         window.clearAllCloudQuestions = async function() {
             if (!currentUser || !db) return;
             try {
-                const colRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'questions');
+                const colRef = getUserQuestionsCollection(currentUser.uid);
                 const snapshot = await getDocs(colRef);
                 const promises = [];
                 snapshot.forEach(docSnap => {
