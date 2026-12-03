@@ -135,6 +135,12 @@
                 <button onclick="setDocTypeFilter('函')" data-doc-filter="函" class="doc-filter-btn px-3 py-1 rounded-lg text-xs font-medium transition-all">函</button>
             </div>
 
+            <!-- 年度分類篩選（農業概論 / 農田灌溉排水概要） -->
+            <div id="year-filter-bar" class="hidden flex-wrap items-center gap-2 bg-white px-4 py-3 rounded-2xl border border-[#EAE6DF] shadow-2xs">
+                <span class="text-xs font-semibold text-[#545853] mr-1">年度分類：</span>
+                <div id="year-filter-buttons" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+
             <!-- 題目卡片列表 -->
             <div id="questions-list" class="space-y-5">
                 <!-- 題目卡片將由 JS 動態渲染 -->
@@ -957,6 +963,7 @@
         let currentSubjectId = null;
         let currentFilter = 'all';
         let currentDocTypeFilter = 'all';
+        let currentYearFilter = 'all';
         let deleteTargetId = null;
         let isClearAllMode = false;
         const isAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
@@ -1136,6 +1143,7 @@
                 currentSubjectId = subjectId;
                 currentFilter = 'all';
                 currentDocTypeFilter = 'all';
+                currentYearFilter = 'all';
                 document.getElementById('view-home').classList.add('hidden');
                 document.getElementById('view-quiz').classList.remove('hidden');
                 renderQuizPage();
@@ -1254,6 +1262,11 @@
             renderQuizPage();
         }
 
+        function setYearFilter(year) {
+            currentYearFilter = year;
+            renderQuizPage();
+        }
+
         function renderQuizPage() {
             const subject = SUBJECTS.find(s => s.id === currentSubjectId);
             if (!subject) return;
@@ -1295,10 +1308,38 @@
                 docFilterBar.classList.remove('flex');
             }
 
+            // 農業概論 / 農田灌溉排水概要 年度分類篩選列顯示與動態按鈕生成
+            const yearFilterBar = document.getElementById('year-filter-bar');
+            if (currentSubjectId === 'agriculture' || currentSubjectId === 'irrigation') {
+                yearFilterBar.classList.remove('hidden');
+                yearFilterBar.classList.add('flex');
+                const years = Array.from(new Set(subQuestions.map(q => q.year).filter(Boolean)));
+                if (currentYearFilter !== 'all' && !years.includes(currentYearFilter)) {
+                    currentYearFilter = 'all';
+                }
+                const yearBtnsEl = document.getElementById('year-filter-buttons');
+                const allBtnClass = currentYearFilter === 'all'
+                    ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#4A5E73] text-white shadow-2xs transition-all'
+                    : 'px-3 py-1 rounded-lg text-xs font-medium bg-[#F5F3EE] text-[#686B66] hover:text-[#2D312E] transition-all';
+                yearBtnsEl.innerHTML = `<button onclick="setYearFilter('all')" class="${allBtnClass}">全部年度</button>` +
+                    years.map(y => {
+                        const btnClass = currentYearFilter === y
+                            ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#4A5E73] text-white shadow-2xs transition-all'
+                            : 'px-3 py-1 rounded-lg text-xs font-medium bg-[#F5F3EE] text-[#686B66] hover:text-[#2D312E] transition-all';
+                        return `<button onclick="setYearFilter('${escapeHtml(y)}')" class="${btnClass}">${escapeHtml(y)}</button>`;
+                    }).join('');
+            } else {
+                yearFilterBar.classList.add('hidden');
+                yearFilterBar.classList.remove('flex');
+            }
+
             // 篩選題目
             const filtered = subQuestions.filter(q => {
                 if (currentSubjectId === 'official_doc' && currentDocTypeFilter !== 'all') {
                     if (q.docType !== currentDocTypeFilter) return false;
+                }
+                if ((currentSubjectId === 'agriculture' || currentSubjectId === 'irrigation') && currentYearFilter !== 'all') {
+                    if (q.year !== currentYearFilter) return false;
                 }
                 if (currentFilter === 'unpracticed') return q.status === 'none';
                 if (currentFilter === 'mastered') return q.status === 'mastered';
