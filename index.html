@@ -2180,16 +2180,37 @@
                 }
                 const reader = new FileReader();
                 reader.onload = (e) => {
-                    const dataUrl = e.target.result;
-                    const base64 = dataUrl.split(',')[1];
-                    q.userAnswerImages.push({
-                        dataUrl,
-                        mimeType: file.type,
-                        base64
-                    });
-                    saveToLocal();
-                    if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
-                    renderQuizPage();
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxDim = 1280;
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxDim || height > maxDim) {
+                            if (width > height) {
+                                height = Math.round((height * maxDim) / width);
+                                width = maxDim;
+                            } else {
+                                width = Math.round((width * maxDim) / height);
+                                height = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                        const base64 = dataUrl.split(',')[1];
+                        q.userAnswerImages.push({
+                            dataUrl,
+                            mimeType: 'image/jpeg',
+                            base64
+                        });
+                        saveToLocal();
+                        if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
+                        renderQuizPage();
+                    };
+                    img.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
             });
@@ -2222,8 +2243,7 @@
 
             const apiKey = localStorage.getItem('gemini_api_key') || ""; // 優先使用使用者設定的 API Key，否則由執行環境自動提供
             const modelsToTry = [
-                'gemini-3-flash-preview',
-                'gemini-2.5-flash'
+                'gemini-3-flash-preview'
             ];
 
             const systemPrompt = `你是一位專業的台灣農業與水利考試閱卷委員。請根據題目、配分與參考解析，公正嚴謹地批改考生的非選擇題擬答（可能包含文字與手寫圖片）。
