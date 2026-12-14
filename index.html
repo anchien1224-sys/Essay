@@ -144,6 +144,17 @@
       #totalQuestionsBadgeStudent, #totalQuestionsBtnAdmin { display: none !important; }
       header .shadow-2xs, header .shadow-xs, header .shadow-sm { box-shadow: 0 3px 0 var(--ink) !important; }
     }
+    /* 登入口連結（頂部列） */
+    .portal-link {
+      display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px;
+      border: 2.5px solid var(--ink); border-radius: 9999px; background: #fff; color: var(--ink);
+      font-weight: 700; font-size: 13px; text-decoration: none; white-space: nowrap; flex-shrink: 0;
+      transition: transform .08s ease, box-shadow .08s ease;
+    }
+    .portal-link:hover { background: #F4ECD9; }
+    .portal-link.is-admin { background: var(--orange); box-shadow: var(--hard); }
+    .portal-link.is-admin:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+    @media (max-width: 639px) { .portal-label { display: none; } .portal-link { padding: 0 9px; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
@@ -166,6 +177,10 @@
 
             <!-- 右側狀態與按鈕 -->
             <div class="flex items-center gap-2 sm:gap-3">
+                <a id="portalLink" href="/" class="portal-link" title="回到登入口">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5"/></svg>
+                    <span data-portal-label class="portal-label">登入口</span>
+                </a>
                 <div id="auth-section" class="flex items-center gap-2">
                     <button id="btn-google-login" onclick="window.loginWithGoogle && window.loginWithGoogle()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#FBF7EC] text-[#1F3B38] text-xs sm:text-sm font-medium transition-colors shadow-2xs active:scale-[0.98]" title="登入 Google 帳號以跨裝置同步進度">
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
@@ -671,6 +686,7 @@
                 onAuthStateChanged(auth, async (user) => {
                     currentUser = user;
                     updateAuthUI(user);
+                    if (window.setAdminFromUser) window.setAdminFromUser(user);
                     if (user) {
                         await syncFromCloud(user);
                     }
@@ -1715,7 +1731,67 @@
         let currentYearFilter = 'all';
         let deleteTargetId = null;
         let isClearAllMode = false;
-        const isAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
+        // ===== 身分：由登入口（anchien1224-sys.github.io）切換 =====
+        // 只有「用出題者帳號登入」且「在登入口選了出題者模式」才會進入出題者模式
+        const OWNER_EMAIL = 'anchien1224@gmail.com';
+        const ROLE_KEY = 'quiz_portal_role';
+        const PORTAL_URL = '/';
+        let isAdmin = false;
+        window.__quizAuthUser = null;
+
+        function computeIsAdmin(user) {
+          let role = 'student';
+          try { role = localStorage.getItem(ROLE_KEY) || 'student'; } catch (e) {}
+          return role === 'admin' && !!user && user.email === OWNER_EMAIL && user.emailVerified === true;
+        }
+
+        function updatePortalLink() {
+          const link = document.getElementById('portalLink');
+          if (!link) return;
+          const label = link.querySelector('[data-portal-label]');
+          if (isAdmin) {
+                link.classList.add('is-admin');
+                if (label) label.textContent = '出題者模式';
+                link.title = '目前是出題者模式，回登入口可切換身分';
+          } else {
+                link.classList.remove('is-admin');
+                if (label) label.textContent = '登入口';
+                link.title = '回到登入口';
+          }
+        }
+
+        window.setAdminFromUser = function (user) {
+          if (user !== undefined) window.__quizAuthUser = user || null;
+          const next = computeIsAdmin(window.__quizAuthUser);
+          const changed = next !== isAdmin;
+          isAdmin = next;
+          updatePortalLink();
+          if (changed) { applyEssayAdminUI(); if (typeof window.refreshAllViews === 'function') window.refreshAllViews(); }
+        };
+
+        // 在別的分頁切換身分、或按上一頁回來時，同步更新
+        window.addEventListener('storage', (e) => {
+          if (e.key === ROLE_KEY) window.setAdminFromUser();
+        });
+        window.addEventListener('pageshow', () => window.setAdminFromUser());
+
+        // 出題者才能用的按鈕：題庫管理、新增題目
+        function applyEssayAdminUI() {
+            const manageBtn = document.getElementById('btn-manage-questions');
+            const addBtn = document.getElementById('btn-add-question');
+            if (manageBtn) {
+                if (isAdmin) {
+                    manageBtn.setAttribute('onclick', 'openManageModal()');
+                    manageBtn.setAttribute('title', '點擊開啟題庫管理');
+                    manageBtn.classList.remove('cursor-default');
+                } else {
+                    manageBtn.removeAttribute('onclick');
+                    manageBtn.removeAttribute('title');
+                    manageBtn.classList.add('cursor-default');
+                }
+            }
+            if (addBtn) addBtn.classList.toggle('hidden', !isAdmin);
+        }
 
         // ==========================================
         // 2. 初始化與畫面導航
@@ -1817,6 +1893,12 @@
         }
 
         window.getQuestionsRef = () => questions;
+        window.refreshAllViews = () => {
+            if (currentView === 'home') renderHome();
+            if (currentView === 'quiz') renderQuizPage();
+            const mm = document.getElementById('manage-modal');
+            if (mm && !mm.classList.contains('hidden')) renderManageList();
+        };
         window.setQuestionsFromCloud = (cloudList) => {
             questions = cloudList;
             saveToLocal();
@@ -1829,17 +1911,7 @@
         };
 
         window.onload = async () => {
-            if (!isAdmin) {
-                const manageBtn = document.getElementById('btn-manage-questions');
-                const addBtn = document.getElementById('btn-add-question');
-                if (manageBtn) {
-                    manageBtn.removeAttribute('onclick');
-                    manageBtn.removeAttribute('title');
-                    manageBtn.classList.remove('hover:bg-[#FBF7EC]', 'active:scale-[0.98]');
-                    manageBtn.classList.add('cursor-default');
-                }
-                if (addBtn) addBtn.classList.add('hidden');
-            }
+            applyEssayAdminUI();
             try {
                 history.replaceState({ view: 'home', subjectId: null }, '');
             } catch (e) {}
