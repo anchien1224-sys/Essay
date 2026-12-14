@@ -14,8 +14,8 @@
     <style>
         body {
             font-family: 'Inter', 'Noto Sans TC', sans-serif;
-            background-color: #FAF8F5;
-            color: #2D312E;
+            background-color: #FBF7EC;
+            color: #1F3B38;
         }
         /* 自訂捲軸 */
         ::-webkit-scrollbar {
@@ -23,7 +23,7 @@
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #F3F1EC;
+            background: #F6EEDB;
         }
         ::-webkit-scrollbar-thumb {
             background: #D1CEC7;
@@ -48,29 +48,125 @@
         .dot-2 { animation: pulse-dot 1.4s infinite ease-in-out both; animation-delay: -0.16s; }
         .dot-3 { animation: pulse-dot 1.4s infinite ease-in-out both; }
     </style>
+  <!-- ===== 風格：米白底＋深綠粗框＋橘色重點＋硬陰影 ===== -->
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet" />
+  <style id="chunky-theme">
+    :root {
+      --ink: #1F3B38;
+      --ink-2: #4B5F5B;
+      --cream: #FBF7EC;
+      --orange: #EE8A5C;
+      --orange-dark: #E0743F;
+      --hard: 0 4px 0 var(--ink);
+      --hard-card: 4px 6px 0 var(--ink);
+    }
+    html, body {
+      background-color: var(--cream) !important;
+      color: var(--ink);
+      font-family: 'Huninn', 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif !important;
+    }
+    body, button, input, select, textarea { font-family: inherit !important; letter-spacing: .01em; }
+    h1, h2, h3, h4, .font-semibold, .font-bold { font-weight: 700 !important; }
+
+    /* 中性灰邊框 → 深綠粗框 */
+    .border-subtleBorder, [class*="border-subtleBorder/"],
+    .border-\[\#DCD8CF\], .border-\[\#EAE6DF\], .border-\[\#E6E2D8\], .border-\[\#F2EFE9\] {
+      border-color: var(--ink) !important;
+    }
+    .border { border-width: 2.5px !important; }
+    /* 分隔線維持細淡 */
+    .border-t:not(.border), .border-b:not(.border), .border-l:not(.border), .border-r:not(.border) {
+      border-color: rgba(31, 59, 56, .16) !important;
+    }
+    header.border-b, header .border-b { border-bottom-width: 0 !important; }
+
+    /* 大卡片：大圓角＋硬陰影 */
+    section.border, article.border,
+    div.border.rounded-2xl,
+    .shadow-card, .shadow-sm, .shadow-xs, .shadow-2xs, .shadow-md, .shadow-lg {
+      box-shadow: var(--hard-card) !important;
+    }
+    .rounded-2xl { border-radius: 24px !important; }
+    .rounded-xl  { border-radius: 18px !important; }
+    .shadow-modal, .shadow-xl, .shadow-2xl {
+      box-shadow: 6px 8px 0 var(--ink) !important;
+      border: 2.5px solid var(--ink) !important;
+    }
+    .hover\:shadow-cardHover:hover { box-shadow: 5px 8px 0 var(--ink) !important; }
+
+    /* 按鈕：膠囊、粗字 */
+    button, a[class*="rounded"] { font-weight: 700; }
+    button:not(.w-full):not(.text-left):not(.rounded-full)[class*="rounded-"],
+    a[class*="rounded-"]:not(.w-full) {
+      border-radius: 9999px !important;
+    }
+    header button[class*="rounded-"] { border-radius: 9999px !important; }
+
+    /* 實心按鈕：粗框＋底部硬陰影＋按下回彈 */
+    button.bg-morandiSlate, button.bg-morandiSage, button.bg-morandiRose, button.bg-inkPrimary,
+    button.bg-\[\#EE8A5C\], button.bg-\[\#4A93C9\], button.bg-\[\#E05A5A\], button.bg-rose-600,
+    a.bg-morandiSlate, a.bg-\[\#EE8A5C\] {
+      border: 2.5px solid var(--ink) !important;
+      box-shadow: var(--hard) !important;
+      transition: transform .08s ease, box-shadow .08s ease, background-color .15s ease;
+    }
+    button.bg-morandiSlate, button.bg-\[\#EE8A5C\], a.bg-morandiSlate, a.bg-\[\#EE8A5C\],
+    button.bg-morandiSage { color: var(--ink) !important; }
+    button.bg-morandiSlate:active, button.bg-morandiSage:active, button.bg-morandiRose:active,
+    button.bg-inkPrimary:active, button.bg-\[\#EE8A5C\]:active, button.bg-\[\#4A93C9\]:active,
+    button.bg-rose-600:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink) !important;
+    }
+    button:disabled { box-shadow: none !important; }
+
+    /* 輸入框 */
+    input[type="text"], input[type="search"], input[type="email"], input[type="password"],
+    input[type="number"], select, textarea {
+      border-radius: 18px !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      box-shadow: 0 0 0 3px rgba(238, 138, 92, .35) !important;
+      border-color: var(--ink) !important;
+    }
+
+    ::selection { background: #FDD9C4; color: var(--ink); }
+    ::-webkit-scrollbar-track { background: var(--cream) !important; }
+    ::-webkit-scrollbar-thumb { background: #CDBF9F !important; }
+    /* 手機版頂部列：不換行、較緊湊 */
+    @media (max-width: 639px) {
+      header button, header span, header strong { white-space: nowrap; }
+      header button[class*="rounded-"]:not(.text-left), header div[class*="rounded-full"] {
+        padding-left: 10px !important; padding-right: 10px !important;
+      }
+      #totalQuestionsBadgeStudent, #totalQuestionsBtnAdmin { display: none !important; }
+      header .shadow-2xs, header .shadow-xs, header .shadow-sm { box-shadow: 0 3px 0 var(--ink) !important; }
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-900">
 
     <!-- 頂部導覽列 -->
-    <header class="bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#EAE6DF] sticky top-0 z-30">
+    <header class="bg-[#FBF7EC]/90 backdrop-blur-md border-b border-[#EAE6DF] sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <!-- 左側 Logo 與標題 -->
             <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
-                <div class="w-10 h-10 rounded-xl bg-[#EBF3EE] border border-[#D4E6DB] flex items-center justify-center text-[#3D6B52] shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-[#FDEBDF] border border-[#F5C7AE] flex items-center justify-center text-[#1F3B38] shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-lg font-bold text-[#2D312E] leading-tight">非選擇題線上刷題系統</h1>
-                    <p class="text-xs text-[#7A7D78] hidden sm:block">支援文字、圖片擬答與 AI 即時批改</p>
+                    <h1 class="text-base sm:text-lg font-bold text-[#1F3B38] leading-tight">非選擇題線上刷題系統</h1>
+                    <p class="text-xs text-[#7D8B87] hidden sm:block">支援文字、圖片擬答與 AI 即時批改</p>
                 </div>
             </div>
 
             <!-- 右側狀態與按鈕 -->
             <div class="flex items-center gap-2 sm:gap-3">
                 <div id="auth-section" class="flex items-center gap-2">
-                    <button id="btn-google-login" onclick="window.loginWithGoogle && window.loginWithGoogle()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#2D312E] text-xs sm:text-sm font-medium transition-colors shadow-2xs active:scale-[0.98]" title="登入 Google 帳號以跨裝置同步進度">
+                    <button id="btn-google-login" onclick="window.loginWithGoogle && window.loginWithGoogle()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#FBF7EC] text-[#1F3B38] text-xs sm:text-sm font-medium transition-colors shadow-2xs active:scale-[0.98]" title="登入 Google 帳號以跨裝置同步進度">
                         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                             <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -81,21 +177,21 @@
                     </button>
                     <div id="user-profile-badge" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-[#DCD8CF] shadow-2xs">
                         <img id="user-avatar" src="" alt="頭像" class="w-6 h-6 rounded-full object-cover hidden">
-                        <span id="user-name" class="text-xs font-medium text-[#2D312E] max-w-[80px] truncate hidden sm:inline"></span>
-                        <button onclick="window.logoutGoogle && window.logoutGoogle()" class="text-xs text-[#7A7D78] hover:text-rose-600 font-medium pl-1 border-l border-[#EAE6DF]" title="登出">登出</button>
+                        <span id="user-name" class="text-xs font-medium text-[#1F3B38] max-w-[80px] truncate hidden sm:inline"></span>
+                        <button onclick="window.logoutGoogle && window.logoutGoogle()" class="text-xs text-[#7D8B87] hover:text-rose-600 font-medium pl-1 border-l border-[#EAE6DF]" title="登出">登出</button>
                     </div>
                 </div>
-                <button onclick="openApiKeyModal()" class="p-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#545853] transition-colors shadow-2xs active:scale-[0.98]" title="設定 Gemini API Key">
+                <button onclick="openApiKeyModal()" class="p-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#FBF7EC] text-[#4B5F5B] transition-colors shadow-2xs active:scale-[0.98]" title="設定 Gemini API Key">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
                 </button>
-                <button id="btn-manage-questions" onclick="openManageModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#545853] text-xs sm:text-sm font-medium transition-colors shadow-2xs active:scale-[0.98]" title="點擊開啟題庫管理">
-                    <span class="w-2 h-2 rounded-full bg-[#4B8364]"></span>
-                    <span>目前題庫總題數：<strong id="total-questions-count" class="text-[#2D312E]">0</strong> 題</span>
+                <button id="btn-manage-questions" onclick="openManageModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#FBF7EC] text-[#4B5F5B] text-xs sm:text-sm font-medium transition-colors shadow-2xs active:scale-[0.98]" title="點擊開啟題庫管理">
+                    <span class="w-2 h-2 rounded-full bg-[#EE8A5C]"></span>
+                    <span><span class="hidden sm:inline">目前題庫總題數：</span><span class="sm:hidden">題庫 </span><strong id="total-questions-count" class="text-[#1F3B38]">0</strong> 題</span>
                 </button>
-                <button id="btn-add-question" onclick="openAddModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#546E7A] hover:bg-[#455A64] text-white text-sm font-medium transition-colors shadow-sm active:scale-[0.98]">
+                <button id="btn-add-question" onclick="openAddModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2F6F9F] hover:bg-[#3A7DB0] text-white text-sm font-medium transition-colors shadow-sm active:scale-[0.98]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
                     </svg>
@@ -125,7 +221,7 @@
             <!-- 頂部控制列 -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-[#EAE6DF] shadow-sm">
                 <div class="flex items-center gap-3">
-                    <button onclick="navigateTo('home')" class="p-2 rounded-xl hover:bg-[#F3F1EC] text-[#545853] transition-colors" title="返回科目總覽">
+                    <button onclick="navigateTo('home')" class="p-2 rounded-xl hover:bg-[#F6EEDB] text-[#4B5F5B] transition-colors" title="返回科目總覽">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
                         </svg>
@@ -133,14 +229,14 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <span id="quiz-subject-badge" class="text-xs px-2.5 py-0.5 rounded-full font-medium"></span>
-                            <h2 id="quiz-subject-title" class="text-lg sm:text-xl font-bold text-[#2D312E]"></h2>
+                            <h2 id="quiz-subject-title" class="text-lg sm:text-xl font-bold text-[#1F3B38]"></h2>
                         </div>
-                        <p id="quiz-subject-stats" class="text-xs text-[#7A7D78] mt-0.5"></p>
+                        <p id="quiz-subject-stats" class="text-xs text-[#7D8B87] mt-0.5"></p>
                     </div>
                 </div>
 
                 <!-- 狀態篩選器 -->
-                <div class="flex items-center gap-1.5 bg-[#F5F3EE] p-1 rounded-xl self-start sm:self-auto overflow-x-auto max-w-full">
+                <div class="flex items-center gap-1.5 bg-[#FBF7EC] p-1 rounded-xl self-start sm:self-auto overflow-x-auto max-w-full">
                     <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap">全部</button>
                     <button onclick="setFilter('unpracticed')" data-filter="unpracticed" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap">未練習</button>
                     <button onclick="setFilter('mastered')" data-filter="mastered" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap">已熟練</button>
@@ -150,7 +246,7 @@
 
             <!-- 公文專屬分類篩選（簽 / 函） -->
             <div id="doc-type-filter-bar" class="hidden items-center gap-2 bg-white px-4 py-3 rounded-2xl border border-[#EAE6DF] shadow-2xs">
-                <span class="text-xs font-semibold text-[#545853] mr-1">公文分類：</span>
+                <span class="text-xs font-semibold text-[#4B5F5B] mr-1">公文分類：</span>
                 <button onclick="setDocTypeFilter('all')" data-doc-filter="all" class="doc-filter-btn px-3 py-1 rounded-lg text-xs font-medium transition-all">全部公文</button>
                 <button onclick="setDocTypeFilter('簽')" data-doc-filter="簽" class="doc-filter-btn px-3 py-1 rounded-lg text-xs font-medium transition-all">簽</button>
                 <button onclick="setDocTypeFilter('函')" data-doc-filter="函" class="doc-filter-btn px-3 py-1 rounded-lg text-xs font-medium transition-all">函</button>
@@ -158,7 +254,7 @@
 
             <!-- 年度分類篩選（農業概論 / 農田灌溉排水概要） -->
             <div id="year-filter-bar" class="hidden flex-wrap items-center gap-2 bg-white px-4 py-3 rounded-2xl border border-[#EAE6DF] shadow-2xs">
-                <span class="text-xs font-semibold text-[#545853] mr-1">年度分類：</span>
+                <span class="text-xs font-semibold text-[#4B5F5B] mr-1">年度分類：</span>
                 <div id="year-filter-buttons" class="flex flex-wrap items-center gap-2"></div>
             </div>
 
@@ -172,9 +268,9 @@
     <!-- 新增題目 Modal -->
     <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
         <div class="bg-white rounded-2xl border border-[#EAE6DF] shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
-            <div class="px-6 py-4 border-b border-[#EAE6DF] flex items-center justify-between bg-[#FAF8F5]">
-                <h3 class="text-lg font-bold text-[#2D312E]">新增非選擇題</h3>
-                <button onclick="closeAddModal()" class="p-1.5 rounded-lg hover:bg-[#EAE6DF] text-[#7A7D78] transition-colors">
+            <div class="px-6 py-4 border-b border-[#EAE6DF] flex items-center justify-between bg-[#FBF7EC]">
+                <h3 class="text-lg font-bold text-[#1F3B38]">新增非選擇題</h3>
+                <button onclick="closeAddModal()" class="p-1.5 rounded-lg hover:bg-[#EAE6DF] text-[#7D8B87] transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -183,8 +279,8 @@
             <form id="add-question-form" onsubmit="handleAddQuestion(event)" class="p-6 space-y-4 overflow-y-auto">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-[#545853] mb-1.5">科目 *</label>
-                        <select id="input-subject" required onchange="toggleDocTypeField()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                        <label class="block text-xs font-semibold text-[#4B5F5B] mb-1.5">科目 *</label>
+                        <select id="input-subject" required onchange="toggleDocTypeField()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C]">
                             <option value="official_doc">公文</option>
                             <option value="agriculture">農業概論</option>
                             <option value="irrigation">農田灌溉排水概要</option>
@@ -192,37 +288,37 @@
                     </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-[#545853] mb-1.5">年份 *</label>
-                            <input type="text" id="input-year" value="115年" required placeholder="例：115年" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                            <label class="block text-xs font-semibold text-[#4B5F5B] mb-1.5">年份 *</label>
+                            <input type="text" id="input-year" value="115年" required placeholder="例：115年" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C]">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-[#545853] mb-1.5">配分 *</label>
-                            <input type="number" id="input-score" value="10" min="1" max="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                            <label class="block text-xs font-semibold text-[#4B5F5B] mb-1.5">配分 *</label>
+                            <input type="number" id="input-score" value="10" min="1" max="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C]">
                         </div>
                     </div>
                 </div>
                 <div id="doc-type-field">
-                    <label class="block text-xs font-semibold text-[#545853] mb-1.5">公文類型 *</label>
-                    <select id="input-doc-type" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                    <label class="block text-xs font-semibold text-[#4B5F5B] mb-1.5">公文類型 *</label>
+                    <select id="input-doc-type" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C]">
                         <option value="簽">簽</option>
                         <option value="函">函</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-[#545853] mb-1.5">題號 / 標題 *</label>
-                    <input type="text" id="input-label" placeholder="例：第一題" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                    <label class="block text-xs font-semibold text-[#4B5F5B] mb-1.5">題號 / 標題 *</label>
+                    <input type="text" id="input-label" placeholder="例：第一題" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C]">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-[#545853] mb-1.5">題目內容 *</label>
-                    <textarea id="input-content" rows="3" required placeholder="請輸入完整的非選擇題題目..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]"></textarea>
+                    <label class="block text-xs font-semibold text-[#4B5F5B] mb-1.5">題目內容 *</label>
+                    <textarea id="input-content" rows="3" required placeholder="請輸入完整的非選擇題題目..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C]"></textarea>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-[#545853] mb-1.5">參考解析（選填，將作為 AI 評分的重要依據）</label>
-                    <textarea id="input-reference" rows="4" placeholder="請輸入參考答案或評分要點..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]"></textarea>
+                    <label class="block text-xs font-semibold text-[#4B5F5B] mb-1.5">參考解析（選填，將作為 AI 評分的重要依據）</label>
+                    <textarea id="input-reference" rows="4" placeholder="請輸入參考答案或評分要點..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C]"></textarea>
                 </div>
                 <div class="pt-2 flex justify-end gap-2.5">
-                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-[#DCD8CF] text-sm font-medium text-[#545853] hover:bg-[#F5F3EE] transition-colors">取消</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#4B8364] hover:bg-[#3D6B52] text-white text-sm font-medium transition-colors shadow-sm">儲存題目</button>
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-[#DCD8CF] text-sm font-medium text-[#4B5F5B] hover:bg-[#FBF7EC] transition-colors">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#EE8A5C] hover:bg-[#E0743F] text-white text-sm font-medium transition-colors shadow-sm">儲存題目</button>
                 </div>
             </form>
         </div>
@@ -237,11 +333,11 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                     </svg>
                 </div>
-                <h3 id="delete-modal-title" class="text-base font-bold text-[#2D312E]">確定要刪除此題目？</h3>
+                <h3 id="delete-modal-title" class="text-base font-bold text-[#1F3B38]">確定要刪除此題目？</h3>
             </div>
-            <p id="delete-modal-desc" class="text-sm text-[#686B66]">刪除後將無法復原此題目與您的作答紀錄。</p>
+            <p id="delete-modal-desc" class="text-sm text-[#4B5F5B]">刪除後將無法復原此題目與您的作答紀錄。</p>
             <div class="flex justify-end gap-2.5 pt-2">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-[#DCD8CF] text-sm font-medium text-[#545853] hover:bg-[#F5F3EE] transition-colors">取消</button>
+                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-[#DCD8CF] text-sm font-medium text-[#4B5F5B] hover:bg-[#FBF7EC] transition-colors">取消</button>
                 <button onclick="confirmDelete()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition-colors">確認刪除</button>
             </div>
         </div>
@@ -249,14 +345,14 @@
 
     <!-- 題庫管理與匯入匯出 Modal -->
     <div id="manage-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-        <div class="bg-[#FAF8F5] rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
+        <div class="bg-[#FBF7EC] rounded-2xl border border-[#EAE6DF] shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
             <!-- 標題列 -->
             <div class="px-6 py-4 border-b border-[#EAE6DF] bg-white flex items-center justify-between">
                 <div>
-                    <h3 class="text-lg font-bold text-[#2D312E]">題庫管理與匯入匯出</h3>
-                    <p class="text-xs text-[#7A7D78] mt-0.5">管理所有科目題目，支援搜尋篩選、單題刪除與 JSON 備份</p>
+                    <h3 class="text-lg font-bold text-[#1F3B38]">題庫管理與匯入匯出</h3>
+                    <p class="text-xs text-[#7D8B87] mt-0.5">管理所有科目題目，支援搜尋篩選、單題刪除與 JSON 備份</p>
                 </div>
-                <button onclick="closeManageModal()" class="p-1.5 rounded-lg hover:bg-[#F3F1EC] text-[#7A7D78] transition-colors">
+                <button onclick="closeManageModal()" class="p-1.5 rounded-lg hover:bg-[#F6EEDB] text-[#7D8B87] transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -266,25 +362,25 @@
             <div class="p-4 sm:px-6 bg-white border-b border-[#EAE6DF] space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="syncCurrentToSharedCloud()" class="px-3.5 py-2 rounded-xl bg-[#4B8364] hover:bg-[#3D6B52] text-white text-xs sm:text-sm font-medium transition-colors shadow-2xs">
+                        <button onclick="syncCurrentToSharedCloud()" class="px-3.5 py-2 rounded-xl bg-[#EE8A5C] hover:bg-[#E0743F] text-white text-xs sm:text-sm font-medium transition-colors shadow-2xs">
                             立即同步至雲端
                         </button>
-                        <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#4A5E73] hover:bg-[#3B4C5E] text-white text-xs sm:text-sm font-medium transition-colors shadow-2xs">
+                        <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#2F6F9F] hover:bg-[#3A7DB0] text-white text-xs sm:text-sm font-medium transition-colors shadow-2xs">
                             <span>匯入 JSON</span>
                             <input type="file" accept=".json" class="hidden" onchange="importQuestionsFile(event)">
                         </label>
-                        <button onclick="exportQuestionsJSON()" class="px-3.5 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#F5F3EE] text-[#2D312E] text-xs sm:text-sm font-medium transition-colors">
+                        <button onclick="exportQuestionsJSON()" class="px-3.5 py-2 rounded-xl bg-white border border-[#DCD8CF] hover:bg-[#FBF7EC] text-[#1F3B38] text-xs sm:text-sm font-medium transition-colors">
                             匯出 JSON 備份
                         </button>
                         <button onclick="openClearAllModal()" class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-medium transition-colors">
                             一鍵清空題庫
                         </button>
                     </div>
-                    <span id="manage-count-info" class="text-xs text-[#7A7D78]"></span>
+                    <span id="manage-count-info" class="text-xs text-[#7D8B87]"></span>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2.5">
-                    <input type="text" id="manage-search" oninput="renderManageList()" placeholder="搜尋題目關鍵字、年份或解析..." class="flex-1 px-3.5 py-2 rounded-xl border border-[#DCD8CF] bg-[#FAF8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
-                    <select id="manage-subject-filter" onchange="renderManageList()" class="px-3.5 py-2 rounded-xl border border-[#DCD8CF] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                    <input type="text" id="manage-search" oninput="renderManageList()" placeholder="搜尋題目關鍵字、年份或解析..." class="flex-1 px-3.5 py-2 rounded-xl border border-[#DCD8CF] bg-[#FBF7EC] text-sm focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C]">
+                    <select id="manage-subject-filter" onchange="renderManageList()" class="px-3.5 py-2 rounded-xl border border-[#DCD8CF] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C]">
                         <option value="all">全部科目</option>
                         <option value="official_doc">公文</option>
                         <option value="agriculture">農業概論</option>
@@ -303,25 +399,25 @@
     <div id="apikey-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
         <div class="bg-white rounded-2xl border border-[#EAE6DF] shadow-xl w-full max-w-md p-6 space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-[#2D312E]">設定 Gemini API Key</h3>
-                <button onclick="closeApiKeyModal()" class="p-1.5 rounded-lg hover:bg-[#F3F1EC] text-[#7A7D78] transition-colors">
+                <h3 class="text-lg font-bold text-[#1F3B38]">設定 Gemini API Key</h3>
+                <button onclick="closeApiKeyModal()" class="p-1.5 rounded-lg hover:bg-[#F6EEDB] text-[#7D8B87] transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                 </button>
             </div>
-            <p class="text-xs text-[#686B66] leading-relaxed">
+            <p class="text-xs text-[#4B5F5B] leading-relaxed">
                 若預覽環境未自動提供雲端 AI 權限，您可在此填入自己的 Google Gemini API Key（僅儲存於您的瀏覽器本機，不會上傳至其他伺服器），即可啟用完整雲端批改與手寫圖片辨識。
             </p>
             <div>
-                <label class="block text-xs font-semibold text-[#545853] mb-1.5">API Key</label>
-                <input type="password" id="input-api-key" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364]">
+                <label class="block text-xs font-semibold text-[#4B5F5B] mb-1.5">API Key</label>
+                <input type="password" id="input-api-key" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] text-sm focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C]">
             </div>
             <div class="flex justify-between items-center pt-2">
                 <button type="button" onclick="clearApiKey()" class="text-xs text-rose-600 hover:underline">清除已存金鑰</button>
                 <div class="flex gap-2">
-                    <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl border border-[#DCD8CF] text-sm font-medium text-[#545853] hover:bg-[#F5F3EE] transition-colors">取消</button>
-                    <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-[#4B8364] hover:bg-[#3D6B52] text-white text-sm font-medium transition-colors">儲存設定</button>
+                    <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-xl border border-[#DCD8CF] text-sm font-medium text-[#4B5F5B] hover:bg-[#FBF7EC] transition-colors">取消</button>
+                    <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-[#EE8A5C] hover:bg-[#E0743F] text-white text-sm font-medium transition-colors">儲存設定</button>
                 </div>
             </div>
         </div>
@@ -674,8 +770,8 @@
                 category: '共同科目',
                 weight: '配比重 15%',
                 typeTag: '簽 / 函',
-                badgeBg: 'bg-[#EEF2F6]',
-                badgeText: 'text-[#4A5E73]'
+                badgeBg: 'bg-[#E4F0FA]',
+                badgeText: 'text-[#2F6F9F]'
             },
             {
                 id: 'agriculture',
@@ -683,8 +779,8 @@
                 category: '專業科目',
                 weight: '配比重 35%',
                 typeTag: '非選擇題',
-                badgeBg: 'bg-[#EBF3EE]',
-                badgeText: 'text-[#3D6B52]'
+                badgeBg: 'bg-[#FDEBDF]',
+                badgeText: 'text-[#1F3B38]'
             },
             {
                 id: 'irrigation',
@@ -1738,7 +1834,7 @@
                 if (manageBtn) {
                     manageBtn.removeAttribute('onclick');
                     manageBtn.removeAttribute('title');
-                    manageBtn.classList.remove('hover:bg-[#F5F3EE]', 'active:scale-[0.98]');
+                    manageBtn.classList.remove('hover:bg-[#FBF7EC]', 'active:scale-[0.98]');
                     manageBtn.classList.add('cursor-default');
                 }
                 if (addBtn) addBtn.classList.add('hidden');
@@ -1834,34 +1930,34 @@
             document.getElementById('home-summary-banner').innerHTML = `
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-[#4B8364]"></span>
-                        <h2 class="text-base sm:text-lg font-bold text-[#2D312E]">學習進度總覽</h2>
+                        <span class="w-2 h-2 rounded-full bg-[#EE8A5C]"></span>
+                        <h2 class="text-base sm:text-lg font-bold text-[#1F3B38]">學習進度總覽</h2>
                     </div>
-                    <p class="text-xs sm:text-sm text-[#7A7D78]">涵蓋公文、農業概論與農田灌溉排水概要，點擊下方科目即可開始練習與 AI 批改。</p>
+                    <p class="text-xs sm:text-sm text-[#7D8B87]">涵蓋公文、農業概論與農田灌溉排水概要，點擊下方科目即可開始練習與 AI 批改。</p>
                 </div>
-                <div class="flex items-center gap-4 sm:gap-6 shrink-0 bg-[#FAF8F5] px-4 py-3 rounded-xl border border-[#EAE6DF]">
+                <div class="flex items-center gap-4 sm:gap-6 shrink-0 bg-[#FBF7EC] px-4 py-3 rounded-xl border border-[#EAE6DF]">
                     <div class="text-center">
-                        <div class="text-xs text-[#7A7D78]">總題數</div>
-                        <div class="text-lg font-bold text-[#2D312E]">${total}</div>
+                        <div class="text-xs text-[#7D8B87]">總題數</div>
+                        <div class="text-lg font-bold text-[#1F3B38]">${total}</div>
                     </div>
-                    <div class="w-px h-7 bg-[#E6E2D8]"></div>
+                    <div class="w-px h-7 bg-[#E3D7BD]"></div>
                     <div class="text-center">
-                        <div class="text-xs text-[#7A7D78]">已熟練</div>
-                        <div class="text-lg font-bold text-[#4B8364]">${masteredTotal}</div>
+                        <div class="text-xs text-[#7D8B87]">已熟練</div>
+                        <div class="text-lg font-bold text-[#C4612F]">${masteredTotal}</div>
                     </div>
-                    <div class="w-px h-7 bg-[#E6E2D8]"></div>
+                    <div class="w-px h-7 bg-[#E3D7BD]"></div>
                     <div class="text-center">
-                        <div class="text-xs text-[#7A7D78]">需複習</div>
+                        <div class="text-xs text-[#7D8B87]">需複習</div>
                         <div class="text-lg font-bold text-amber-600">${reviewTotal}</div>
                     </div>
-                    <div class="w-px h-7 bg-[#E6E2D8] hidden sm:block"></div>
+                    <div class="w-px h-7 bg-[#E3D7BD] hidden sm:block"></div>
                     <div class="hidden sm:block w-28 space-y-1.5">
                         <div class="flex justify-between text-xs">
-                            <span class="text-[#7A7D78]">熟練度</span>
-                            <span class="font-semibold text-[#2D312E]">${progressPercent}%</span>
+                            <span class="text-[#7D8B87]">熟練度</span>
+                            <span class="font-semibold text-[#1F3B38]">${progressPercent}%</span>
                         </div>
                         <div class="w-full h-1.5 bg-[#EAE6DF] rounded-full overflow-hidden">
-                            <div class="h-full bg-[#4B8364] rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+                            <div class="h-full bg-[#EE8A5C] rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
                         </div>
                     </div>
                 </div>
@@ -1878,18 +1974,18 @@
                                 <span class="text-xs font-medium px-3 py-1 rounded-full ${sub.badgeBg} ${sub.badgeText}">
                                     ${sub.category} • ${sub.weight}
                                 </span>
-                                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-[#F5F3EE] text-[#686B66]">
+                                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-[#FBF7EC] text-[#4B5F5B]">
                                     ${sub.typeTag}
                                 </span>
                             </div>
-                            <h2 class="text-xl font-bold text-[#2D312E] mb-2">${sub.name}</h2>
+                            <h2 class="text-xl font-bold text-[#1F3B38] mb-2">${sub.name}</h2>
                         </div>
                         <div class="pt-4 border-t border-[#F2EFE9] flex items-center justify-between text-sm">
-                            <div class="flex items-center gap-2.5 text-[#686B66]">
-                                <span>非選擇題：<strong class="text-[#2D312E]">${subQuestions.length}</strong> 題</span>
-                                ${subQuestions.length > 0 ? `<span class="text-xs text-[#4B8364] bg-[#EBF3EE] px-2 py-0.5 rounded-md">已熟練 ${masteredCount}</span>` : ''}
+                            <div class="flex items-center gap-2.5 text-[#4B5F5B]">
+                                <span>非選擇題：<strong class="text-[#1F3B38]">${subQuestions.length}</strong> 題</span>
+                                ${subQuestions.length > 0 ? `<span class="text-xs text-[#C4612F] bg-[#FDEBDF] px-2 py-0.5 rounded-md">已熟練 ${masteredCount}</span>` : ''}
                             </div>
-                            <span class="text-[#4A6B82] font-medium flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                            <span class="text-[#2F6F9F] font-medium flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                                 進入刷題
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
@@ -1937,9 +2033,9 @@
             // 更新篩選按鈕樣式
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 if (btn.dataset.filter === currentFilter) {
-                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#2D312E] shadow-xs transition-all whitespace-nowrap';
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1F3B38] shadow-xs transition-all whitespace-nowrap';
                 } else {
-                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#686B66] hover:text-[#2D312E] transition-all whitespace-nowrap';
+                    btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#4B5F5B] hover:text-[#1F3B38] transition-all whitespace-nowrap';
                 }
             });
 
@@ -1950,9 +2046,9 @@
                 docFilterBar.classList.add('flex');
                 document.querySelectorAll('.doc-filter-btn').forEach(btn => {
                     if (btn.dataset.docFilter === currentDocTypeFilter) {
-                        btn.className = 'doc-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-[#4A5E73] text-white shadow-2xs transition-all';
+                        btn.className = 'doc-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-[#2F6F9F] text-white shadow-2xs transition-all';
                     } else {
-                        btn.className = 'doc-filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-[#F5F3EE] text-[#686B66] hover:text-[#2D312E] transition-all';
+                        btn.className = 'doc-filter-btn px-3 py-1 rounded-lg text-xs font-medium bg-[#FBF7EC] text-[#4B5F5B] hover:text-[#1F3B38] transition-all';
                     }
                 });
             } else {
@@ -1971,13 +2067,13 @@
                 }
                 const yearBtnsEl = document.getElementById('year-filter-buttons');
                 const allBtnClass = currentYearFilter === 'all'
-                    ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#4A5E73] text-white shadow-2xs transition-all'
-                    : 'px-3 py-1 rounded-lg text-xs font-medium bg-[#F5F3EE] text-[#686B66] hover:text-[#2D312E] transition-all';
+                    ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#2F6F9F] text-white shadow-2xs transition-all'
+                    : 'px-3 py-1 rounded-lg text-xs font-medium bg-[#FBF7EC] text-[#4B5F5B] hover:text-[#1F3B38] transition-all';
                 yearBtnsEl.innerHTML = `<button onclick="setYearFilter('all')" class="${allBtnClass}">全部年度</button>` +
                     years.map(y => {
                         const btnClass = currentYearFilter === y
-                            ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#4A5E73] text-white shadow-2xs transition-all'
-                            : 'px-3 py-1 rounded-lg text-xs font-medium bg-[#F5F3EE] text-[#686B66] hover:text-[#2D312E] transition-all';
+                            ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-[#2F6F9F] text-white shadow-2xs transition-all'
+                            : 'px-3 py-1 rounded-lg text-xs font-medium bg-[#FBF7EC] text-[#4B5F5B] hover:text-[#1F3B38] transition-all';
                         return `<button onclick="setYearFilter('${escapeHtml(y)}')" class="${btnClass}">${escapeHtml(y)}</button>`;
                     }).join('');
             } else {
@@ -2003,13 +2099,13 @@
             if (filtered.length === 0) {
                 listEl.innerHTML = `
                     <div class="bg-white rounded-2xl border border-[#EAE6DF] p-12 text-center space-y-3">
-                        <div class="w-12 h-12 rounded-full bg-[#F5F3EE] text-[#8C8F8A] flex items-center justify-center mx-auto">
+                        <div class="w-12 h-12 rounded-full bg-[#FBF7EC] text-[#7D8B87] flex items-center justify-center mx-auto">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                             </svg>
                         </div>
-                        <p class="text-[#545853] font-medium">目前此分類沒有題目</p>
-                        ${isAdmin ? `<button onclick="openAddModal('${currentSubjectId}')" class="text-sm text-[#4B8364] font-semibold hover:underline">+ 立即新增題目</button>` : ''}
+                        <p class="text-[#4B5F5B] font-medium">目前此分類沒有題目</p>
+                        ${isAdmin ? `<button onclick="openAddModal('${currentSubjectId}')" class="text-sm text-[#C4612F] font-semibold hover:underline">+ 立即新增題目</button>` : ''}
                     </div>
                 `;
                 return;
@@ -2027,18 +2123,18 @@
                     <!-- 卡片頂部：標籤與狀態按鈕 -->
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex items-center gap-2.5">
-                            <span class="px-2.5 py-1 rounded-lg bg-[#EBF3EE] text-[#3D6B52] text-xs font-semibold">${q.year}</span>
-                            ${q.subject === 'official_doc' && q.docType ? `<span class="px-2.5 py-1 rounded-lg bg-[#EEF2F6] text-[#4A5E73] text-xs font-semibold">${escapeHtml(q.docType)}</span>` : ''}
-                            <span class="text-sm font-medium text-[#545853]">${q.label} (${q.score}分)</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-[#FDEBDF] text-[#1F3B38] text-xs font-semibold">${q.year}</span>
+                            ${q.subject === 'official_doc' && q.docType ? `<span class="px-2.5 py-1 rounded-lg bg-[#E4F0FA] text-[#2F6F9F] text-xs font-semibold">${escapeHtml(q.docType)}</span>` : ''}
+                            <span class="text-sm font-medium text-[#4B5F5B]">${q.label} (${q.score}分)</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button onclick="toggleStatus('${q.id}', 'mastered')" class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-all flex items-center gap-1 ${isMastered ? 'bg-[#EBF3EE] border-[#4B8364] text-[#3D6B52]' : 'bg-white border-[#DCD8CF] text-[#686B66] hover:bg-[#F8F7F4]'}">
+                            <button onclick="toggleStatus('${q.id}', 'mastered')" class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-all flex items-center gap-1 ${isMastered ? 'bg-[#FDEBDF] border-[#EE8A5C] text-[#1F3B38]' : 'bg-white border-[#DCD8CF] text-[#4B5F5B] hover:bg-[#FFF9EC]'}">
                                 <span>✓ 已熟練</span>
                             </button>
-                            <button onclick="toggleStatus('${q.id}', 'review')" class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-all flex items-center gap-1 ${isReview ? 'bg-amber-50 border-amber-400 text-amber-700' : 'bg-white border-[#DCD8CF] text-[#686B66] hover:bg-[#F8F7F4]'}">
+                            <button onclick="toggleStatus('${q.id}', 'review')" class="px-3 py-1.5 rounded-lg border text-xs font-medium transition-all flex items-center gap-1 ${isReview ? 'bg-amber-50 border-amber-400 text-amber-700' : 'bg-white border-[#DCD8CF] text-[#4B5F5B] hover:bg-[#FFF9EC]'}">
                                 <span>! 需複習</span>
                             </button>
-                            ${isAdmin ? `<button onclick="openDeleteModal('${q.id}')" class="p-1.5 rounded-lg text-[#9A9D98] hover:text-rose-600 hover:bg-rose-50 transition-colors" title="刪除題目">
+                            ${isAdmin ? `<button onclick="openDeleteModal('${q.id}')" class="p-1.5 rounded-lg text-[#8E9A96] hover:text-rose-600 hover:bg-rose-50 transition-colors" title="刪除題目">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                 </svg>
@@ -2047,20 +2143,20 @@
                     </div>
 
                     <!-- 題目內容 -->
-                    <div class="text-[#2D312E] text-base leading-relaxed whitespace-pre-line font-medium">
+                    <div class="text-[#1F3B38] text-base leading-relaxed whitespace-pre-line font-medium">
                         ${escapeHtml(q.content)}
                     </div>
 
                     <!-- 擬答作答區（文字 + 圖片） -->
-                    <div class="bg-[#FAF8F5] rounded-xl p-4 border border-[#EAE6DF] space-y-3">
+                    <div class="bg-[#FBF7EC] rounded-xl p-4 border border-[#EAE6DF] space-y-3">
                         <div class="flex items-center justify-between">
-                            <label class="text-xs font-semibold text-[#545853] flex items-center gap-1.5">
-                                <svg class="w-4 h-4 text-[#4B8364]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <label class="text-xs font-semibold text-[#4B5F5B] flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-[#C4612F]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                 </svg>
                                 我的擬答（支援文字輸入與上傳手寫圖片）
                             </label>
-                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DCD8CF] hover:bg-[#F3F1EC] text-xs font-medium text-[#545853] transition-colors shadow-2xs">
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#DCD8CF] hover:bg-[#F6EEDB] text-xs font-medium text-[#4B5F5B] transition-colors shadow-2xs">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                 </svg>
@@ -2073,7 +2169,7 @@
                             rows="3"
                             placeholder="在此輸入您的文字擬答，或點擊右上方按鈕上傳手寫擬答照片..."
                             oninput="updateAnswerText('${q.id}', this.value)"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] bg-white text-sm text-[#2D312E] focus:outline-none focus:ring-2 focus:ring-[#4B8364]/30 focus:border-[#4B8364] transition-all"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCD8CF] bg-white text-sm text-[#1F3B38] focus:outline-none focus:ring-2 focus:ring-[#EE8A5C]/30 focus:border-[#EE8A5C] transition-all"
                         >${escapeHtml(q.userAnswerText)}</textarea>
 
                         <!-- 已上傳圖片預覽 -->
@@ -2094,11 +2190,11 @@
 
                         <!-- AI 評分按鈕 -->
                         <div class="flex items-center justify-between pt-1">
-                            <span class="text-xs text-[#7A7D78]">AI 將依據題目配分 (${q.score}分) 與參考解析進行批改</span>
+                            <span class="text-xs text-[#7D8B87]">AI 將依據題目配分 (${q.score}分) 與參考解析進行批改</span>
                             <button
                                 onclick="gradeWithAI('${q.id}')"
                                 ${q.isGrading ? 'disabled' : ''}
-                                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#4B8364] hover:bg-[#3D6B52] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium transition-all shadow-xs active:scale-[0.98]"
+                                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#EE8A5C] hover:bg-[#E0743F] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-medium transition-all shadow-xs active:scale-[0.98]"
                             >
                                 ${q.isGrading ? `
                                     <span class="flex items-center gap-1">
@@ -2119,19 +2215,19 @@
 
                     <!-- AI 評分結果顯示區 -->
                     ${q.aiFeedback ? `
-                        <div class="bg-[#F0F7F3] border border-[#CBE2D4] rounded-xl p-4 space-y-2.5">
-                            <div class="flex items-center justify-between border-b border-[#D9EBE0] pb-2">
-                                <span class="text-xs font-bold text-[#2E5741] flex items-center gap-1.5">
+                        <div class="bg-[#FEF3EC] border border-[#F5C7AE] rounded-xl p-4 space-y-2.5">
+                            <div class="flex items-center justify-between border-b border-[#FADBC8] pb-2">
+                                <span class="text-xs font-bold text-[#1F3B38] flex items-center gap-1.5">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
                                     AI 批改結果與建議
                                 </span>
-                                <span class="text-sm font-bold text-[#2E5741] bg-white px-3 py-0.5 rounded-full border border-[#CBE2D4]">
+                                <span class="text-sm font-bold text-[#1F3B38] bg-white px-3 py-0.5 rounded-full border border-[#F5C7AE]">
                                     預估得分：${q.aiFeedback.score} / ${q.score} 分
                                 </span>
                             </div>
-                            <div class="text-sm text-[#2D312E] leading-relaxed whitespace-pre-line">
+                            <div class="text-sm text-[#1F3B38] leading-relaxed whitespace-pre-line">
                                 ${escapeHtml(q.aiFeedback.comment)}
                             </div>
                         </div>
@@ -2139,14 +2235,14 @@
 
                     <!-- 查看參考解析（可展開/收合） -->
                     <div class="pt-1">
-                        <button onclick="toggleReference('${q.id}')" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#546E7A] hover:text-[#2D312E] transition-colors">
+                        <button onclick="toggleReference('${q.id}')" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#2F6F9F] hover:text-[#1F3B38] transition-colors">
                             <span>查看參考解析</span>
                             <svg id="ref-icon-${q.id}" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
                             </svg>
                         </button>
-                        <div id="ref-content-${q.id}" class="hidden mt-3 p-4 rounded-xl bg-[#F5F3EE] border border-[#E6E2D8] text-sm text-[#3E423F] leading-relaxed whitespace-pre-line">
-                            ${q.reference ? escapeHtml(q.reference) : '<span class="text-[#8C8F8A] italic">此題尚未填寫參考解析。</span>'}
+                        <div id="ref-content-${q.id}" class="hidden mt-3 p-4 rounded-xl bg-[#FBF7EC] border border-[#E3D7BD] text-sm text-[#1F3B38] leading-relaxed whitespace-pre-line">
+                            ${q.reference ? escapeHtml(q.reference) : '<span class="text-[#7D8B87] italic">此題尚未填寫參考解析。</span>'}
                         </div>
                     </div>
                 </div>
@@ -2626,7 +2722,7 @@
             const listEl = document.getElementById('manage-questions-list');
             if (filtered.length === 0) {
                 listEl.innerHTML = `
-                    <div class="bg-white rounded-xl border border-[#EAE6DF] p-8 text-center text-sm text-[#7A7D78]">
+                    <div class="bg-white rounded-xl border border-[#EAE6DF] p-8 text-center text-sm text-[#7D8B87]">
                         沒有符合條件的題目
                     </div>
                 `;
@@ -2640,11 +2736,11 @@
                         <div class="space-y-2 min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-xs font-medium px-2.5 py-0.5 rounded-md ${sub.badgeBg} ${sub.badgeText}">${sub.name}</span>
-                                ${q.subject === 'official_doc' && q.docType ? `<span class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#EEF2F6] text-[#4A5E73]">${escapeHtml(q.docType)}</span>` : ''}
-                                <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#F5F3EE] text-[#686B66]">非選擇題</span>
-                                <span class="text-xs text-[#7A7D78]">${escapeHtml(q.year)} • ${escapeHtml(q.label)} (${q.score}分)</span>
+                                ${q.subject === 'official_doc' && q.docType ? `<span class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#E4F0FA] text-[#2F6F9F]">${escapeHtml(q.docType)}</span>` : ''}
+                                <span class="text-xs font-medium px-2 py-0.5 rounded-md bg-[#FBF7EC] text-[#4B5F5B]">非選擇題</span>
+                                <span class="text-xs text-[#7D8B87]">${escapeHtml(q.year)} • ${escapeHtml(q.label)} (${q.score}分)</span>
                             </div>
-                            <p class="text-sm text-[#2D312E] font-medium line-clamp-2">${escapeHtml(q.content)}</p>
+                            <p class="text-sm text-[#1F3B38] font-medium line-clamp-2">${escapeHtml(q.content)}</p>
                         </div>
                         <button onclick="openDeleteModal('${q.id}')" class="shrink-0 text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition-colors">
                             刪除
@@ -2769,7 +2865,7 @@
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
-            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-[#2D312E]';
+            const bgClass = type === 'error' ? 'bg-rose-600' : 'bg-[#1F3B38]';
             toast.className = `${bgClass} text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
             toast.textContent = message;
             container.appendChild(toast);
