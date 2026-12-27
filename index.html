@@ -2749,6 +2749,14 @@
             listEl.innerHTML = filtered.map(q => renderQuestionCard(q)).join('');
         }
 
+        // 解析的項目符號：行首的「- 」很像負號，顯示時換成橘色圓點；算式裡的減號和負數（- 後面沒有空格）不變
+        function formatBullets(text) {
+          return escapeHtml(text).replace(
+            /^([ \t\u3000]*)[-–—－][ \t\u3000]+(?=\S)/gm,
+            '$1<span style="color:#E0743F;font-weight:700;font-size:1.4em;line-height:1;position:relative;top:.12em">•</span> '
+          );
+        }
+
         // 舊版在 AI 無法使用時，會用關鍵字比對估分數；這種分數不能當真
         function isFakeFeedback(feedback) {
             return !!feedback && /^（註：(因)?預覽環境/.test(feedback.comment || '');
@@ -2882,7 +2890,7 @@
                                 </span>
                             </div>
                             <div class="text-sm text-[#1F3B38] leading-relaxed whitespace-pre-line">
-                                ${escapeHtml(q.aiFeedback.comment)}
+                                ${formatBullets(q.aiFeedback.comment)}
                             </div>
                         </div>
                     ` : ''}
@@ -2896,7 +2904,7 @@
                             </svg>
                         </button>
                         <div id="ref-content-${q.id}" class="hidden mt-3 p-4 rounded-xl bg-[#FBF7EC] border border-[#E3D7BD] text-sm text-[#1F3B38] leading-relaxed whitespace-pre-line">
-                            ${q.reference ? escapeHtml(q.reference) : (q.referenceImages || []).length ? '' : '<span class="text-[#7D8B87] italic">此題尚未填寫參考解析。</span>'}
+                            ${q.reference ? formatBullets(q.reference) : (q.referenceImages || []).length ? '' : '<span class="text-[#7D8B87] italic">此題尚未填寫參考解析。</span>'}
                             ${(q.referenceImages || []).length ? `<div class="flex flex-col gap-2 ${q.reference ? 'mt-3' : ''} whitespace-normal">${q.referenceImages.map((img, i) => `<img src="${imgSrc(img)}" alt="參考解析附圖 ${i + 1}" loading="lazy" onclick="openImageViewer(this.src)" class="w-full max-w-2xl rounded-xl border border-[#DCD8CF] bg-white cursor-zoom-in" />`).join('')}</div>` : ''}
                         </div>
                     </div>
