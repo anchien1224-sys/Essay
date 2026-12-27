@@ -552,7 +552,15 @@
             try {
                 const colRef = getSharedQuestionsCollection();
                 const snapshot = await getDocs(colRef);
-                if (snapshot.empty) {
+                const sharedList = [];
+                const deletedIds = [];
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    if (data.deleted) deletedIds.push(docSnap.id);
+                    else sharedList.push(data);
+                });
+                window.rememberDeletedPresets(deletedIds);
+                if (sharedList.length === 0) {
                     if (typeof isAdmin !== 'undefined' && isAdmin && window.getQuestionsRef) {
                         const currentList = window.getQuestionsRef();
                         if (currentList.length > 0) {
@@ -565,11 +573,6 @@
                     return;
                 }
 
-                const sharedList = [];
-                snapshot.forEach(docSnap => {
-                    const data = docSnap.data();
-                    sharedList.push(data);
-                });
                 sharedList.sort((a, b) => (a._order ?? 0) - (b._order ?? 0));
 
                 const currentList = window.getQuestionsRef();
@@ -638,7 +641,9 @@
             if (!db || !id) return;
             try {
                 const docRef = getSharedQuestionDoc(id);
-                await deleteDoc(docRef);
+                // 後來新增的內建題讀取時會自動補上，所以留下刪除記號，其他裝置才不會再補回來
+                if (window.isAddedPreset(id)) await setDoc(docRef, { id, deleted: true });
+                else await deleteDoc(docRef);
             } catch (err) {
                 console.warn('從雲端共用題庫刪除題目失敗:', err);
             }
@@ -651,8 +656,9 @@
                 const snapshot = await getDocs(colRef);
                 const promises = [];
                 snapshot.forEach(docSnap => {
-                    promises.push(deleteDoc(docSnap.ref));
+                    if (!window.isAddedPreset(docSnap.id)) promises.push(deleteDoc(docSnap.ref));
                 });
+                window.addedPresetIds().forEach(id => promises.push(window.deleteSharedQuestionFromCloud(id)));
                 await Promise.all(promises);
             } catch (err) {
                 console.warn('清空雲端共用題庫失敗:', err);
@@ -2328,6 +2334,44 @@
         const presetContents = new Map(questions.map(q => [q.id, q.content]));
         // 後來新增的內建題目（102、97、92 年考古題、農業概要模擬題）：存過的題庫沒有，讀取時補在最後面
         const isAddedPreset = (id) => /^(ir_(102|97|92)|ag_mock\d+)_/.test(id);
+        window.isAddedPreset = isAddedPreset;
+        window.addedPresetIds = () => presetQuestions.map(q => q.id).filter(isAddedPreset);
+
+        // 出題者刪掉的新增內建題：記下 id，讀取時不再補回
+        const DELETED_PRESETS_KEY = 'essay_deleted_presets_v1';
+        function getDeletedPresets() {
+            try {
+                const ids = JSON.parse(localStorage.getItem(DELETED_PRESETS_KEY));
+                return new Set(Array.isArray(ids) ? ids : []);
+            } catch (e) {
+                return new Set();
+            }
+        }
+        window.rememberDeletedPresets = (ids) => {
+            const added = ids.filter(isAddedPreset);
+            if (!added.length) return;
+            try {
+                localStorage.setItem(DELETED_PRESETS_KEY, JSON.stringify([...new Set([...getDeletedPresets(), ...added])]));
+            } catch (e) {
+                console.warn('記錄已刪除的內建題失敗:', e);
+            }
+        };
+
+        // 出題者自己加過同科目、同年度、同題目的，就用那一題，不再放內建的
+        const questionKey = (q) => [q.subject, q.year, String(q.content || '').replace(/\s+/g, '')].join('|');
+        function dropDuplicatePresets(list) {
+            const own = new Map(list.filter(q => !presetContents.has(q.id)).map(q => [questionKey(q), q]));
+            return list.filter(q => {
+                const mine = isAddedPreset(q.id) && own.get(questionKey(q));
+                if (!mine) return true;
+                const answer = window.pickAnswer(q);
+                if (!window.hasAnswer(answer)) return false;
+                // 已經寫在內建題上的作答移過去；兩題都寫了就都留著
+                if (window.hasAnswer(window.pickAnswer(mine))) return true;
+                Object.assign(mine, answer);
+                return false;
+            });
+        }
         function refreshPresetQuestions(list) {
             list.forEach(q => {
                 const outdated = OUTDATED_REFERENCES[q.id];
@@ -2340,7 +2384,9 @@
                 if (q.content === presetContents.get(q.id) && !(q.questionImages || []).length) q.questionImages = images;
             });
             const ids = new Set(list.map(q => q.id));
-            return [...list, ...presetQuestions.filter(q => isAddedPreset(q.id) && !ids.has(q.id)).map(q => ({ ...q, userAnswerImages: [] }))];
+            const deleted = getDeletedPresets();
+            const missing = presetQuestions.filter(q => isAddedPreset(q.id) && !ids.has(q.id) && !deleted.has(q.id));
+            return dropDuplicatePresets([...list, ...missing.map(q => ({ ...q, userAnswerImages: [] }))]);
         }
 
         async function loadFromLocal() {
@@ -3447,12 +3493,14 @@
         function confirmDelete() {
             if (isClearAllMode) {
                 questions = [];
+                window.rememberDeletedPresets(window.addedPresetIds());
                 saveToLocal();
                 if (window.clearAllCloudQuestions) window.clearAllCloudQuestions();
                 if (isAdmin && window.clearAllSharedQuestions) window.clearAllSharedQuestions();
                 showToast('已清空所有題庫', 'success');
             } else if (deleteTargetId) {
                 questions = questions.filter(q => q.id !== deleteTargetId);
+                window.rememberDeletedPresets([deleteTargetId]);
                 saveToLocal();
                 if (window.deleteQuestionFromCloud) window.deleteQuestionFromCloud(deleteTargetId);
                 if (isAdmin && window.deleteSharedQuestionFromCloud) window.deleteSharedQuestionFromCloud(deleteTargetId);
