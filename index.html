@@ -510,6 +510,8 @@
         let currentUser = null;
         let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         const isPreviewEnv = typeof __firebase_config !== 'undefined';
+        const SYNC_OWNER_KEY = 'non_choice_quiz_sync_owner_v1'; // 本機作答屬於哪個帳號
+        const MAX_DOC_BYTES = 1000000; // Firestore 單筆上限 1 MiB，留一點餘裕
 
         function getUserQuestionsCollection(uid) {
             if (isPreviewEnv) {
@@ -574,6 +576,7 @@
                         userAnswerText: lq ? lq.userAnswerText : '',
                         userAnswerImages: lq ? lq.userAnswerImages : [],
                         aiFeedback: lq ? lq.aiFeedback : null,
+                        answerUpdatedAt: lq ? (lq.answerUpdatedAt || 0) : 0,
                         isGrading: false
                     };
                 });
@@ -678,36 +681,36 @@
         async function syncFromCloud(user) {
             if (!user || !db) return;
             try {
-                const colRef = getUserQuestionsCollection(user.uid);
-                const snapshot = await getDocs(colRef);
+                const snapshot = await getDocs(getUserQuestionsCollection(user.uid));
+                if (!currentUser || currentUser.uid !== user.uid) return;
+                const cloudMap = new Map();
+                snapshot.forEach(docSnap => {
+                    const data = docSnap.data();
+                    cloudMap.set(data.id || docSnap.id, data);
+                });
 
-                if (snapshot.empty) {
-                    await window.saveAllQuestionsToCloud(window.getQuestionsRef());
-                } else {
-                    const cloudMap = new Map();
-                    snapshot.forEach(docSnap => {
-                        const data = docSnap.data();
-                        data.isGrading = false;
-                        cloudMap.set(data.id, data);
-                    });
-
-                    const currentList = window.getQuestionsRef();
-                    const merged = currentList.map(localQ => {
-                        const cloudQ = cloudMap.get(localQ.id);
-                        if (cloudQ) {
-                            return {
-                                ...localQ,
-                                status: cloudQ.status || localQ.status || 'none',
-                                userAnswerText: cloudQ.userAnswerText ?? localQ.userAnswerText ?? '',
-                                userAnswerImages: Array.isArray(cloudQ.userAnswerImages) ? cloudQ.userAnswerImages : (localQ.userAnswerImages || []),
-                                aiFeedback: cloudQ.aiFeedback ?? localQ.aiFeedback ?? null,
-                                isGrading: false
-                            };
-                        }
-                        return localQ;
-                    });
-                    window.setQuestionsFromCloud(merged);
-                }
+                // 這台裝置的作答若屬於別的帳號，不合併進來
+                const owner = localStorage.getItem(SYNC_OWNER_KEY);
+                const otherUser = !!owner && owner !== user.uid;
+                const toUpload = [];
+                const merged = window.getQuestionsRef().map(localQ => {
+                    const cloudQ = cloudMap.get(localQ.id);
+                    const local = otherUser ? window.emptyAnswer() : window.pickAnswer(localQ);
+                    const cloud = cloudQ ? window.pickAnswer(cloudQ) : null;
+                    const useLocal = !cloud || window.isLocalAnswerNewer(local, cloud);
+                    const answer = useLocal ? local : cloud;
+                    // 照片太大而沒有上雲端時，沿用這台裝置上的照片
+                    if (!useLocal && cloudQ.imagesLocalOnly && !answer.userAnswerImages.length) {
+                        answer.userAnswerImages = local.userAnswerImages;
+                    }
+                    // 直接改原本的物件，批改中的題目才不會寫到舊的那一份
+                    Object.assign(localQ, answer);
+                    if (useLocal && window.hasAnswer(local)) toUpload.push(localQ);
+                    return localQ;
+                });
+                localStorage.setItem(SYNC_OWNER_KEY, user.uid);
+                window.setQuestionsFromCloud(merged);
+                for (const q of toUpload) await window.saveQuestionToCloud(q);
             } catch (err) {
                 console.warn('從雲端同步資料失敗:', err);
             }
@@ -781,10 +784,18 @@
             if (!currentUser || !db || !q || !q.id) return;
             try {
                 const docRef = getUserQuestionDoc(currentUser.uid, q.id);
-                const payload = { ...q, isGrading: false };
+                // 題目附圖已經在共用題庫，個人作答紀錄不重複存
+                const { questionImages, referenceImages, ...rest } = q;
+                const payload = { ...rest, isGrading: false, imagesLocalOnly: false };
+                if (new Blob([JSON.stringify(payload)]).size > MAX_DOC_BYTES) {
+                    payload.userAnswerImages = [];
+                    payload.imagesLocalOnly = true;
+                    showToast('這題的照片太大，照片只存在這台裝置；文字已同步到雲端', 'error');
+                }
                 await setDoc(docRef, payload);
             } catch (err) {
                 console.warn('儲存題目至雲端失敗:', err);
+                showToast('雲端儲存失敗，作答先保留在這台裝置', 'error');
             }
         };
 
@@ -1944,6 +1955,32 @@
             return false;
         }
 
+        // ===== 作答內容：整理、比較新舊 =====
+        // 舊資料的照片同時存了 dataUrl 和 base64，只留 base64，大小減半
+        function slimImages(images) {
+            return (Array.isArray(images) ? images : []).map(img => ({
+                mimeType: img.mimeType || 'image/jpeg',
+                base64: img.base64 || String(img.dataUrl || '').split(',')[1] || ''
+            })).filter(img => img.base64);
+        }
+        window.emptyAnswer = () => ({ status: 'none', userAnswerText: '', userAnswerImages: [], aiFeedback: null, answerUpdatedAt: 0 });
+        window.pickAnswer = (q) => ({
+            status: q.status || 'none',
+            userAnswerText: q.userAnswerText || '',
+            userAnswerImages: slimImages(q.userAnswerImages),
+            aiFeedback: q.aiFeedback || null,
+            answerUpdatedAt: Number(q.answerUpdatedAt) || 0
+        });
+        window.hasAnswer = (a) => !!((a.userAnswerText || '').trim() || a.userAnswerImages.length || a.aiFeedback || (a.status && a.status !== 'none'));
+        // 以最後修改時間為準；舊資料沒有時間，就保留有內容的那一份
+        window.isLocalAnswerNewer = (local, cloud) => {
+            if (local.answerUpdatedAt !== cloud.answerUpdatedAt) return local.answerUpdatedAt > cloud.answerUpdatedAt;
+            return local.answerUpdatedAt === 0 && window.hasAnswer(local) && !window.hasAnswer(cloud);
+        };
+        function markAnswerChanged(q) {
+            q.answerUpdatedAt = Date.now();
+        }
+
         window.getQuestionsRef = () => questions;
         window.refreshAllViews = () => {
             if (currentView === 'home') renderHome();
@@ -1968,6 +2005,7 @@
                 history.replaceState({ view: 'home', subjectId: null }, '');
             } catch (e) {}
             await loadFromLocal();
+            questions.forEach(q => { q.userAnswerImages = slimImages(q.userAnswerImages); });
             await loadRemoteQuestions();
             updateTotalCount();
             renderHome();
@@ -1992,6 +2030,7 @@
                         userAnswerText: lq ? lq.userAnswerText : (rq.userAnswerText || ''),
                         userAnswerImages: lq ? lq.userAnswerImages : (rq.userAnswerImages || []),
                         aiFeedback: lq ? lq.aiFeedback : (rq.aiFeedback || null),
+                        answerUpdatedAt: lq ? (lq.answerUpdatedAt || 0) : 0,
                         isGrading: false
                     };
                 });
@@ -2237,6 +2276,11 @@
             listEl.innerHTML = filtered.map(q => renderQuestionCard(q)).join('');
         }
 
+        // 舊版在 AI 無法使用時，會用關鍵字比對估分數；這種分數不能當真
+        function isFakeFeedback(feedback) {
+            return !!feedback && /^（註：(因)?預覽環境/.test(feedback.comment || '');
+        }
+
         function renderQuestionCard(q) {
             const isMastered = q.status === 'mastered';
             const isReview = q.status === 'review';
@@ -2310,8 +2354,8 @@
                             <div class="flex flex-wrap gap-3 pt-1">
                                 ${q.userAnswerImages.map((img, idx) => `
                                     <div class="relative group w-24 h-24 rounded-xl overflow-hidden border border-[#DCD8CF] bg-white">
-                                        <img src="${img.dataUrl}" alt="擬答圖片" class="w-full h-full object-cover">
-                                        <button onclick="removeImage('${q.id}', ${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-600" title="移除圖片">
+                                        <img src="${imgSrc(img)}" alt="擬答圖片" class="w-full h-full object-cover">
+                                        <button onclick="removeImage('${q.id}', ${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center  hover:bg-rose-600" title="移除圖片">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                                             </svg>
@@ -2347,7 +2391,11 @@
                     </div>
 
                     <!-- AI 評分結果顯示區 -->
-                    ${q.aiFeedback ? `
+                    ${isFakeFeedback(q.aiFeedback) ? `
+                        <div class="bg-[#FEF3EC] border border-[#F5C7AE] rounded-xl p-4 text-sm text-[#1F3B38] leading-relaxed">
+                            這題先前的分數不是 AI 批改的，只是關鍵字比對，請重新按 AI 批改。
+                        </div>
+                    ` : q.aiFeedback ? `
                         <div class="bg-[#FEF3EC] border border-[#F5C7AE] rounded-xl p-4 space-y-2.5">
                             <div class="flex items-center justify-between border-b border-[#FADBC8] pb-2">
                                 <span class="text-xs font-bold text-[#1F3B38] flex items-center gap-1.5">
@@ -2387,6 +2435,7 @@
             const q = questions.find(item => item.id === id);
             if (!q) return;
             q.status = q.status === targetStatus ? 'none' : targetStatus;
+            markAnswerChanged(q);
             saveToLocal();
             if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
             renderQuizPage();
@@ -2410,6 +2459,7 @@
             const q = questions.find(item => item.id === id);
             if (q) {
                 q.userAnswerText = value;
+                markAnswerChanged(q);
                 saveToLocal();
                 clearTimeout(answerSaveTimers[id]);
                 answerSaveTimers[id] = setTimeout(() => {
@@ -2418,59 +2468,65 @@
             }
         }
 
-        function handleImageUpload(event, id) {
+        // 把圖片縮到指定的最長邊，轉成 JPEG
+        function encodeAnswerImage(src, maxDim, quality) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    if (src.startsWith('blob:')) URL.revokeObjectURL(src);
+                    resolve({ mimeType: 'image/jpeg', base64: canvas.toDataURL('image/jpeg', quality).split(',')[1] });
+                };
+                img.onerror = reject;
+                img.src = src;
+            });
+        }
+
+        // 一題的照片合計要存得進雲端；超過時逐步壓縮，最長邊不低於 900，字才看得清楚
+        const ANSWER_IMAGES_BUDGET = 900000;
+        async function fitAnswerImages(q) {
+            const total = () => q.userAnswerImages.reduce((sum, img) => sum + img.base64.length, 0);
+            for (const [maxDim, quality] of [[1280, 0.6], [1100, 0.55], [900, 0.5]]) {
+                if (total() <= ANSWER_IMAGES_BUDGET) return;
+                const share = ANSWER_IMAGES_BUDGET / q.userAnswerImages.length;
+                for (let i = 0; i < q.userAnswerImages.length; i++) {
+                    if (q.userAnswerImages[i].base64.length <= share) continue;
+                    q.userAnswerImages[i] = await encodeAnswerImage(imgSrc(q.userAnswerImages[i]), maxDim, quality);
+                }
+            }
+        }
+
+        async function handleImageUpload(event, id) {
             const files = Array.from(event.target.files);
             const q = questions.find(item => item.id === id);
             if (!q || files.length === 0) return;
 
-            files.forEach(file => {
-                if (!file.type.startsWith('image/')) {
-                    showToast('請上傳圖片格式檔案', 'error');
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const maxDim = 1280;
-                        let width = img.width;
-                        let height = img.height;
-                        if (width > maxDim || height > maxDim) {
-                            if (width > height) {
-                                height = Math.round((height * maxDim) / width);
-                                width = maxDim;
-                            } else {
-                                width = Math.round((width * maxDim) / height);
-                                height = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-                        const base64 = dataUrl.split(',')[1];
-                        q.userAnswerImages.push({
-                            dataUrl,
-                            mimeType: 'image/jpeg',
-                            base64
-                        });
-                        saveToLocal();
-                        if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
-                        renderQuizPage();
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
+            const images = files.filter(file => file.type.startsWith('image/'));
+            if (images.length < files.length) showToast('請上傳圖片格式檔案', 'error');
             event.target.value = '';
+            for (const file of images) {
+                try {
+                    q.userAnswerImages.push(await encodeAnswerImage(URL.createObjectURL(file), 1280, 0.8));
+                } catch (err) {
+                    showToast('有一張照片讀不到，請換一張試試', 'error');
+                }
+            }
+            await fitAnswerImages(q);
+            markAnswerChanged(q);
+            saveToLocal();
+            if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
+            renderQuizPage();
         }
 
         function removeImage(id, imgIndex) {
             const q = questions.find(item => item.id === id);
             if (!q) return;
             q.userAnswerImages.splice(imgIndex, 1);
+            markAnswerChanged(q);
             saveToLocal();
             if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
             renderQuizPage();
@@ -2488,10 +2544,17 @@
                 return;
             }
 
+            const apiKey = localStorage.getItem('gemini_api_key') || "";
+            // 沒有金鑰就不批改，也不給分數（預覽環境會自動提供金鑰）
+            if (!apiKey && typeof __firebase_config === 'undefined') {
+                openApiKeyModal();
+                showToast('要先設定 Gemini API Key 才能批改', 'error');
+                return;
+            }
+
             q.isGrading = true;
             renderQuizPage();
 
-            const apiKey = localStorage.getItem('gemini_api_key') || ""; // 優先使用使用者設定的 API Key，否則由執行環境自動提供
             const modelsToTry = [
                 'gemini-3.5-flash'
             ];
@@ -2573,31 +2636,26 @@
                     parsed = JSON.parse(cleanedText);
                 } catch (parseErr) {
                     const scoreMatch = rawText.match(/"score"\s*:\s*(\d+(?:\.\d+)?)/i);
-                    const extractedScore = scoreMatch ? parseFloat(scoreMatch[1]) : Math.round(q.score * 0.7);
-                    parsed = {
-                        score: extractedScore,
-                        comment: rawText
-                    };
+                    parsed = { score: scoreMatch ? parseFloat(scoreMatch[1]) : NaN, comment: rawText };
                 }
 
-                const numericScore = typeof parsed.score === 'number' && !isNaN(parsed.score)
-                    ? parsed.score
-                    : Math.round(q.score * 0.7);
+                const numericScore = Number(parsed.score);
+                if (parsed.score === null || parsed.score === undefined || isNaN(numericScore)) {
+                    throw new Error('AI 沒有給出分數');
+                }
 
                 q.aiFeedback = {
                     score: Math.min(Math.max(0, numericScore), q.score),
                     comment: parsed.comment || rawText
                 };
+                markAnswerChanged(q);
                 saveToLocal();
                 if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
                 showToast('AI 批改完成！', 'success');
             } catch (err) {
                 const rawMsg = err && err.message ? err.message : '';
-                if (rawMsg.includes('403') || rawMsg.toLowerCase().includes('permission denied')) {
-                    q.aiFeedback = localFallbackGrade(q);
-                    saveToLocal();
-                    if (window.saveQuestionToCloud) window.saveQuestionToCloud(q);
-                    showToast('預覽環境未開放雲端 AI（403），已自動切換為本機智慧批改！', 'success');
+                if (/\b(400|401|403)\b/.test(rawMsg)) {
+                    showToast('AI 批改沒有成功，請檢查 Gemini API Key 是否正確', 'error');
                 } else {
                     const detailMsg = rawMsg ? `（${rawMsg}）` : '';
                     showToast(`AI 評分暫時無法使用${detailMsg}，請稍後再試。`, 'error');
@@ -2606,50 +2664,6 @@
                 q.isGrading = false;
                 renderQuizPage();
             }
-        }
-
-        // 本機智慧批改備援機制（當預覽環境 API 權限受限時啟用）
-        function localFallbackGrade(q) {
-            const answer = (q.userAnswerText || '').trim();
-            const hasImages = q.userAnswerImages && q.userAnswerImages.length > 0;
-            const ref = (q.reference || '').trim();
-
-            if (!answer && hasImages) {
-                const estScore = Math.round(q.score * 0.75);
-                return {
-                    score: estScore,
-                    comment: `（註：因預覽環境暫未開放雲端視覺辨識，以下為圖片作答之基礎評估）\n\n【得分亮點】\n• 已上傳 ${q.userAnswerImages.length} 張手寫／圖片擬答，作答態度完整。\n\n【待改進處】\n• 由於目前無法直接解析圖片文字細節，建議您展開下方「查看參考解析」逐項核對格式與關鍵字。\n\n【具體修正建議】\n• 若需更精準的文字比對，可將重點條列輸入於上方文字框中再次測試。`
-                };
-            }
-
-            // 從參考解析中萃取關鍵詞（2字以上中文詞彙）
-            const cleanRef = ref.replace(/[0-9０-９一二三四五六七八九十、。，：「」（）()【】\n\r\s]/g, ' ');
-            const refTokens = Array.from(new Set(cleanRef.split(/\s+/).filter(w => w.length >= 2)));
-
-            let matched = [];
-            let missed = [];
-            refTokens.forEach(token => {
-                // 取前2~4字作為核心關鍵詞比對
-                const key = token.slice(0, Math.min(token.length, 4));
-                if (answer.includes(key)) {
-                    matched.push(key);
-                } else {
-                    missed.push(key);
-                }
-            });
-
-            const matchRatio = refTokens.length > 0 ? matched.length / refTokens.length : 0.6;
-            const lengthBonus = Math.min(answer.length / 80, 1) * 0.25;
-            const rawRatio = Math.min(0.95, Math.max(0.35, matchRatio * 0.75 + lengthBonus));
-            const estScore = Math.round(q.score * rawRatio);
-
-            const topMatched = matched.slice(0, 5).join('、') || '具備基本作答架構';
-            const topMissed = missed.slice(0, 5).join('、') || '無明顯遺漏';
-
-            return {
-                score: estScore,
-                comment: `（註：預覽環境暫未開放雲端 AI，此為本機關鍵要點比對結果）\n\n【得分亮點】\n• 內容已涵蓋部分核心要點：${topMatched}。\n• 作答字數約 ${answer.length} 字，具備基本論述篇幅。\n\n【待改進處】\n• 建議可再補充以下參考解析中的關鍵概念：${topMissed}。\n\n【具體修正建議】\n• 請展開下方「查看參考解析」，核對條列結構與專有名詞的精確度，特別是公文格式或農業專有名詞的完整表達。`
-            };
         }
 
         // 指數退避重試機制（含 20 秒逾時保護與非暫時性錯誤快速失敗）
@@ -3200,7 +3214,7 @@
                 showToast('已儲存 Gemini API Key！', 'success');
             } else {
                 localStorage.removeItem('gemini_api_key');
-                showToast('已清除 API Key，將使用預設環境設定', 'success');
+                showToast('已清除 API Key', 'success');
             }
             closeApiKeyModal();
         }
