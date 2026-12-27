@@ -1140,7 +1140,7 @@
                 label: '第一題',
                 score: 10,
                 content: '主管機關為辦理農田水利事業區域之灌溉管理，得於所屬機關內設置灌溉管理組織，辦理哪些事項？',
-                reference: '依《農田水利法》規定，灌溉管理組織辦理下列事項：\n1. 農田水利設施之興建、管理、改善及維護。\n2. 農田水利事業區域內之灌溉、排水管理及水質監視。\n3. 農田水利災害之預防及搶救。\n4. 農田水利事業區域內灌溉用水之調配及監督。\n5. 其他有關農田水利事業之事項。',
+                reference: '依《農田水利法》第 18 條第 1 項規定，灌溉管理組織辦理下列事項：\n1. 農田水利用水調配及管理。\n2. 灌溉用水秩序維護及水利小組業務輔導。\n3. 農田水利設施興建、管理、改善及維護。\n4. 農田水利設施災害預防及搶救。\n5. 灌溉管理組織內專任職員（農田水利事業人員）之人事管理。\n6. 農田水利事業作業基金所屬資產管理及收益。',
                 status: 'none',
                 userAnswerText: '',
                 userAnswerImages: [],
@@ -1917,6 +1917,21 @@
             saveToIDB(questions);
         }
 
+        // 已改寫的內建參考答案舊版原文：存過的參考答案若和舊版一字不差，就換成新版（不覆蓋自己改過的）
+        const OUTDATED_REFERENCES = {
+            ag_111_1: '依《農田水利法》規定，灌溉管理組織辦理下列事項：\n1. 農田水利設施之興建、管理、改善及維護。\n2. 農田水利事業區域內之灌溉、排水管理及水質監視。\n3. 農田水利災害之預防及搶救。\n4. 農田水利事業區域內灌溉用水之調配及監督。\n5. 其他有關農田水利事業之事項。'
+        };
+        const presetReferences = new Map(questions.map(q => [q.id, q.reference]));
+        function refreshOutdatedReferences(list) {
+            list.forEach(q => {
+                const outdated = OUTDATED_REFERENCES[q.id];
+                if (outdated && (q.reference || '').trim() === outdated) {
+                    q.reference = presetReferences.get(q.id);
+                }
+            });
+            return list;
+        }
+
         async function loadFromLocal() {
             try {
                 const idbData = await loadFromIDB();
@@ -1989,7 +2004,7 @@
             if (mm && !mm.classList.contains('hidden')) renderManageList();
         };
         window.setQuestionsFromCloud = (cloudList) => {
-            questions = cloudList;
+            questions = refreshOutdatedReferences(cloudList);
             saveToLocal();
             updateTotalCount();
             if (currentView === 'home') renderHome();
@@ -2005,6 +2020,7 @@
                 history.replaceState({ view: 'home', subjectId: null }, '');
             } catch (e) {}
             await loadFromLocal();
+            refreshOutdatedReferences(questions);
             questions.forEach(q => { q.userAnswerImages = slimImages(q.userAnswerImages); });
             await loadRemoteQuestions();
             updateTotalCount();
